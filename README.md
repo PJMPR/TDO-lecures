@@ -2,6 +2,10 @@
 
 Statyczna strona kursu przygotowana do publikacji przez GitHub Pages.
 
+## Pracownia K3s i GitHub Actions Runner Controller
+
+[Wykład](lectures/arc-k3s/index.html) · [20 ćwiczeń](labs/arc-k3s/index.html)
+
 ## Zawartość
 
 - `index.html` — strona główna

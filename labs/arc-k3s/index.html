@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Od dwóch obrazów w GHCR do odpowiedzi HTTP z własnego K3s: 20 zadań z ARC, sondami, rolloutem i OIDC.">
+  <title>Od commita do odpowiedzi HTTP · Laboratorium ARC + K3s · Technologie DevOps</title>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/code-highlighting.css">
+  <link rel="stylesheet" href="../ci/lab.css">
+  <link rel="stylesheet" href="../k3s/lab.css">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<a class="skip-link" href="#tresc">Przejdź do treści</a>
+<header class="site-header"><nav class="shell nav" aria-label="Główna nawigacja">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">◇</span>TDO // ARC + K3s</a>
+  <div class="nav-links"><a href="#przygotowanie">Start</a><a href="#weryfikacja">Odbiór</a><a href="raport.md">Raport</a></div>
+</nav></header>
+<main class="shell doc-layout">
+<aside class="toc"><details class="toc-fold" data-lab-toc open><summary>Plan misji</summary>
+<nav aria-label="Spis treści">
+  <a href="#przygotowanie">Przygotowanie stanowiska</a>
+  <p class="toc-group"><a href="#lab-1">01 · Dwa obrazy z jednego commita</a></p>
+  <a href="#zadanie-01">1. Punkt odniesienia</a><a href="#zadanie-02">2. Zmiana wykonawcy</a>
+  <a href="#zadanie-03">3. Publikacja do GHCR</a><a href="#zadanie-04">4. Anonimowy pull</a>
+  <p class="toc-group"><a href="#lab-2">02 · Gdzie pracuje runner?</a></p>
+  <a href="#zadanie-05">5. Obserwacja przed startem</a><a href="#zadanie-06">6. Run → pod</a>
+  <a href="#zadanie-07">7. Ten sam pod w Headlamp</a><a href="#zadanie-08">8. Koniec zadania</a>
+  <p class="toc-group"><a href="#lab-3">03 · Pierwsze wdrożenie ręczne</a></p>
+  <a href="#zadanie-09">9. Deployment backendu</a><a href="#zadanie-10">10. Service i dostęp z laptopa</a>
+  <a href="#zadanie-11">11. Frontend na laptopie</a><a href="#zadanie-12">12. Gotowość a restart</a>
+  <p class="toc-group"><a href="#lab-4">04 · Dwie strategie pod ruchem</a></p>
+  <a href="#zadanie-13">13. Para A, para B i pomiar HTTP</a><a href="#zadanie-14">14. RollingUpdate A → B</a>
+  <a href="#zadanie-15">15. Recreate A → B</a><a href="#zadanie-16">16. Powrót do A</a>
+  <p class="toc-group"><a href="#lab-5">05 · Od odczytu do deployu OIDC</a></p>
+  <a href="#zadanie-17">17. Sekret tylko do listy podów</a><a href="#zadanie-18">18. Tożsamość zadania</a>
+  <a href="#zadanie-19">19. Deploy po obu buildach</a><a href="#zadanie-20">20. Dowód po pushu</a>
+  <a href="#weryfikacja">Oddanie i kryteria</a><a href="#archiwum">Materiały porównawcze</a>
+</nav></details></aside>
+<article class="doc k3s-doc k3s-lab" id="tresc" tabindex="-1">
+<div class="eyebrow">Laboratorium / ARC + K3s · 5 bloków · 175 min</div>
+<h1>Od commita do odpowiedzi HTTP</h1>
+<p class="lead">Po ostatnim pushu otworzysz frontend na laptopie. Jak sprawdzisz, czy zarówno strona Nginx, jak i odpowiedź Pythona pochodzą właśnie z tego commita?</p>
+<section id="przygotowanie"><h2>Przygotowanie stanowiska</h2>
+<p><strong>Zacznij od zaakceptowania assignmentu</strong> z linku od prowadzącego i sklonowania swojego repozytorium. Szablon: <a href="https://github.com/shihan-project/tdo-lab05">shihan-project/tdo-lab05</a>. Klaster, Headlamp, runnery <code>tdo-arc</code> i zaufanie OIDC są już przygotowane. Twoja praca to dwa obrazy, cztery manifesty w <code>k8s/</code> i workflow.</p>
+<ul class="checklist">
+  <li>Na laptopie przygotuj <code>git</code>, <code>kubectl</code>, <code>curl</code> i <code>docker</code>. Polecenia są pisane dla Basha (macOS, Linux, WSL); <code>watch</code> na macOS zainstalujesz przez <code>brew install watch</code>.</li>
+  <li>Od prowadzącego dostajesz plik z dostępem: instrukcję VPN, swój kubeconfig, logowanie do Headlampa i token do zadania 17. Wykonaj ją przed zadaniem 1. Nie wklejaj kubeconfigu do GitHuba.</li>
+  <li>W repozytorium z assignmentu ustaw zmienną <code>K3S_NAMESPACE</code> (swój indeks) i utwórz środowisko <code>lab</code> w Settings → Environments. <code>K3S_API_SERVER</code> i <code>K3S_CA_B64</code> są ustawione w organizacji.</li>
+  <li>W <strong>każdym</strong> terminalu z <code>kubectl</code> ustaw poniższe zmienne, podając swój indeks zamiast <code>s00000</code>. Polecenia z katalogiem <code>k8s/</code> wykonuj w głównym katalogu repozytorium.</li>
+</ul>
+<pre tabindex="0" aria-label="Weryfikacja kontekstu na laptopie"><code class="language-bash">export NS=s00000
+export KUBECONFIG="$HOME/Downloads/${NS}.kubeconfig"
+chmod 600 "$KUBECONFIG"
+kubectl auth whoami
+kubectl --namespace "$NS" get deployment,svc
+kubectl --namespace "$NS" get resourcequota,limitrange</code></pre>
+<p>Sprawdź, czy to konto własnego stanowiska i czy nie ma już wdrożonego <code>backend</code> ani <code>frontend</code>. Gdy przydział się nie zgadza lub API odmawia potrzebnej operacji, zatrzymaj ten krok i przekaż prowadzącemu nazwę operacji oraz kod błędu. Nie zmieniaj GitHub App, runnerów, uprawnień, kwot ani reguł sieci klastra.</p>
+<div class="callout"><strong>Jak pracować:</strong> w każdym zadaniu zacznij od pytania i kryterium. Podpowiedź i rozwiązanie otwierają się niezależnie. Schematy objaśniają zależności; kadry z nowej próby mają osobne oznaczenia. W <a href="raport.md">raporcie</a> wpisuj własne pomiary. Budżet bloków: <strong>20 + 20 + 60 + 40 + 35 = 175 min</strong> bez przerw.</div>
+</section>
+
+<section class="block" id="lab-1"><span class="task-level">Blok 01 · 20 min</span><h2>Dwa obrazy z jednego commita</h2>
+<p>Na koniec bloku potrzebujesz trzech wartości na laptopie: pełnego SHA źródeł (<code>SHA_A</code>) i dwóch pełnych adresów obrazów z digestem (<code>BACK_A</code>, <code>FRONT_A</code>). Litery A/B/C to oznaczenia wydań w pomiarze. W projekcie zmienne dla aktualnie wdrażanej pary nazywają się <code>BACKEND_IMAGE</code> i <code>FRONTEND_IMAGE</code>.</p>
+<section class="task" id="zadanie-01" data-task="1"><h3>Zadanie 1. Punkt odniesienia</h3>
+<p>Otwórz oba Dockerfile, stronę w <code>frontend/</code> i program w <code>backend/</code>. Znajdź w swoim repozytorium run na <code>ubuntu-latest</code> albo uruchom go z <code>main</code>. Skąd po wdrożeniu aplikacja będzie znała własną wersję?</p>
+<p class="callout"><strong>Kryterium:</strong> link/ID runu, pełny SHA, nazwy obu zadań i wskazanie w kodzie, którędy SHA trafia do każdego obrazu.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Porównaj kontekst budowania z tym, co kopiuje lub generuje Dockerfile. Nazwa tagu w rejestrze nie staje się automatycznie treścią strony.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>W <code>build-image.yml</code> znajdź <code>--build-arg "GIT_SHA=$GITHUB_SHA"</code> przed <code>--push</code>. W obu Dockerfile odszukaj <code>ARG GIT_SHA=local-dev</code> i zapis tej wartości do pliku w obrazie. Backend czyta <code>/app/REVISION</code>, Nginx serwuje <code>/site/revision.txt</code>. Wersja strony i odpowiedź backendu to dwa osobne odczyty.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z01" alt="Jeden commit zasila dwa buildy. SHA jest częścią obu obrazów i później wychodzi przez HTTP."><figcaption>Schemat 01 · Wersja pochodzi ze źródeł w chwili budowania.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-repo">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-02" data-task="2"><h3>Zadanie 2. Zmiana wykonawcy</h3>
+<p>Przenieś oba buildy z <code>ubuntu-latest</code> na <code>tdo-arc</code>. Nie zmieniaj aplikacji, platformy ani polecenia budowania. Jak odróżnisz nazwę puli od nazwy pojedynczego runnera?</p>
+<p class="callout"><strong>Kryterium:</strong> wskazane wspólne <code>runs-on</code> obu buildów, wybrana pula oraz dowód przydziału z kroku „Set up job”.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Jeśli workflow czyta zmienną repozytorium, jej zmiana nie tworzy nowego commita. Uruchom nowy run, gdy <code>main</code> nadal wskazuje to samo SHA.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>W <code>.github/workflows/ci.yml</code> oba joby wywołują ten sam workflow <code>build-image.yml</code> z różnym komponentem. Odszukaj w nim poniższe pole. Ustaw repozytoryjną <em>zmienną</em> <code>CI_RUNNER=tdo-arc</code> w Settings → Secrets and variables → Actions → Variables. To nie jest sekret. Pozostaw <code>main</code> na tej samej rewizji.</p>
+<pre tabindex="0" aria-label="Wybór puli przez zmienną repozytorium"><code class="language-yaml" data-embedded="github-actions">runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}</code></pre>
+<p>Uruchom nowy przebieg przez Actions → CI → Run workflow → <code>main</code>. W jobie spisz żądaną etykietę oraz rzeczywistą nazwę wykonawcy. </p>
+<figure class="case-figure scheme"><img src="schematy.svg#z02" alt="Pole runs-on wybiera pulę tdo-arc. Dopiero przypisany runner wykonuje job."><figcaption>Schemat 02 · Ten sam przepis budowania może mieć różnych wykonawców.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-arc-running-detal">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-03" data-task="3"><h3>Zadanie 3. Publikacja do GHCR</h3>
+<p>Prześledź autoryzowany push backendu i frontendu do GitHub Container Registry (GHCR). Odczytaj z wyniku każdego buildu pełną, niezmienną referencję obrazu.</p>
+<p class="callout"><strong>Kryterium:</strong> dwie referencje w postaci <code>ghcr.io/…@sha256:…</code> i wspólne <code>SHA_A</code>. Potrafisz wskazać, kto miał prawo zapisu.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Sprawdź <code>permissions</code>, krok logowania i wynik pushu. Digest manifestu obrazu i SHA commita mierzą co innego.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Każdy job publikujący potrzebuje odczytu źródeł i zapisu pakietów. Logowanie do <code>ghcr.io</code> wykorzystuje efemeryczny <code>GITHUB_TOKEN</code> tego joba: starter przekazuje <code>github.token</code> do <code>docker login</code>. Na ARC klient Buildx korzysta z przygotowanego przez pracownię gniazda <code>BUILDKIT_HOST</code>. Poniżej skrót; pozostaw kompletne kroki startera.</p>
+<pre tabindex="0" aria-label="Uprawnienia i logowanie dla pushu obrazu"><code class="language-yaml" data-embedded="github-actions">permissions:
+  contents: read
+  packages: write
+steps:
+  - run: echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin</code></pre>
+<p>Porównaj tag (można go przesunąć) z digestem odczytanym po pushu. W raporcie i terminalu nazwij pełne referencje z tego runu <code>BACK_A</code> i <code>FRONT_A</code>, a SHA z Actions — <code>SHA_A</code>. Zapisz te wartości osobno, bez dopisywania <code>:latest</code> i bez skracania digestu. Ten sam commit nie wymusza identycznego digestu dwóch niezależnych buildów.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z03" alt="Job buduje obraz, jego GITHUB_TOKEN pozwala na push, a GHCR zwraca digest publikacji."><figcaption>Schemat 03 · Adres z digestem jest wejściem do Deploymentu.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-push-output vps-package">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-04" data-task="4"><h3>Zadanie 4. Anonimowy pull</h3>
+<p>Sprawdź, czy odbiorca bez konta może faktycznie pobrać oba opublikowane obrazy. Publiczne repozytorium kodu i publiczny pakiet GHCR to dwa różne ustawienia.</p>
+<p class="callout"><strong>Kryterium:</strong> dla każdego obrazu udany pull po digescie bez poświadczeń; push był uwierzytelniony. Nie umieszczasz danych do GHCR w Podzie ani w <code>imagePullSecrets</code>.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Samo <code>Running</code> nie wystarcza: obraz mógł być na węźle wcześniej. Użyj klienta z jawnym trybem „bez poświadczeń”.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Sprawdź widoczność <strong>obu pakietów</strong> w Packages. Właściciel własnego pakietu ćwiczeniowego oznacza go jako Public; w przydzielonej przestrzeni robi to uprawniony właściciel. Nie publikuj żadnych prywatnych danych. Na laptopie pobierz manifest i warstwy do dwóch nowych katalogów, bez danych logowania do źródła:</p>
+<pre tabindex="0" aria-label="Anonimowe pobranie obu obrazów po digescie"><code class="language-bash"># BACK_A i FRONT_A to pełne adresy z zadania 3.
+docker logout ghcr.io
+docker pull --platform linux/amd64 "$BACK_A"
+docker pull --platform linux/amd64 "$FRONT_A"</code></pre>
+<p>Odczytaj wynik obu kopii i usuń pobrane kopie lokalne po weryfikacji. Przy odmowie sprawdź nazwę i widoczność konkretnego pakietu, zamiast tworzyć Secret w klastrze. Jeśli kolejka opóźnia własny build, do bloku 3 możesz użyć udostępnionej pary startowej z <em>jednego</em> znanego SHA; zapisz jej pochodzenie. Własną publikację wciąż trzeba zweryfikować.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z04" alt="Zapis pakietu wymaga tokena joba. Publiczny pakiet można pobrać bez danych użytkownika."><figcaption>Schemat 04 · Inne prawa dla publikującego i dla pobierającego.</figcaption></figure>
+<p>Na kadrze publikacji znajdź dwie referencje. Po <code>docker logout ghcr.io</code> sprawdź przez <code>docker pull</code>, że oba obrazy da się pobrać bez logowania.</p>
+
+<p class="frame-slot" data-kadry="vps-package">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+</section>
+
+<section class="block" id="lab-2"><span class="task-level">Blok 02 · 20 min</span><h2>Gdzie pracuje runner?</h2>
+<p>Własną aplikację wdrożysz później w <code>$NS</code>. Tutaj masz tylko okno obserwacyjne na pody wspólnej puli <code>arc-runners</code>.</p>
+<section class="task" id="zadanie-05" data-task="5"><h3>Zadanie 5. Obserwacja przed startem</h3>
+<p>Zanim wyślesz zadanie, przygotuj dwa widoki tej samej puli: strumień w terminalu i listę Pods w Headlamp. Czy już widzisz swój przyszły runner?</p>
+<p class="callout"><strong>Kryterium:</strong> zapisany stan początkowy oraz wskazany namespace w obu narzędziach. Odróżniasz nazwę poda od nazwy węzła.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p><code>--watch</code> pokazuje zmiany po pierwszym odczycie, <code>--output wide</code> dodaje kolumnę NODE. Nie potrzebujesz listy wszystkich węzłów.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<pre tabindex="0" aria-label="Obserwacja wydzielonej puli na laptopie"><code class="language-bash">kubectl auth can-i watch pods --namespace arc-runners
+kubectl --namespace arc-runners get pods --output wide --watch</code></pre>
+<p>Pozostaw terminal otwarty. Uruchom Headlamp według instrukcji z pliku z dostępem (<code>kubectl -n tdo-headlamp port-forward service/headlamp 8081:80</code>) i w <strong>Allowed namespaces</strong> dodaj swój namespace oraz <code>arc-runners</code>.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z05" alt="Filtr arc-runners ogranicza oba widoki. W kolumnie NODE można odczytać miejsce wykonania poda."><figcaption>Schemat 05 · Pod uruchamia się na węźle; sam nie jest nową maszyną.</figcaption></figure>
+<p>Na pierwszym kadrze rozpoznaj węzły; na zapisie próby ARC odczytaj początkową liczbę podów. To dwa różne zasoby.</p>
+
+<p class="frame-slot" data-kadry="vps-arc-empty">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-06" data-task="6"><h3>Zadanie 6. Run → pod</h3>
+<p>Wyślij jedno krótkie zadanie obserwacyjne na <code>tdo-arc</code>. Znajdź odpowiadający mu pod na podstawie identyfikatora z <em>tego</em> joba, a nie zbieżności czasu.</p>
+<p class="callout"><strong>Kryterium:</strong> ID runu, nazwa joba, <code>RUNNER_NAME</code> i potwierdzona nazwa poda. Oddziel czas oczekiwania w Actions od stanu <code>Pending</code> poda.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>„Queued” mówi o zadaniu GitHuba. „Pending” można odczytać dopiero wtedy, gdy w API Kubernetes istnieje konkretny pod.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Uruchom obserwację z zatwierdzonego main. Krok wypisuje nazwy i pozostawia 75 s na obejrzenie działającego poda:</p>
+<pre tabindex="0" aria-label="Fragment kroku obserwacyjnego startera"><code class="language-bash">echo "Runner: $RUNNER_NAME"
+echo "Pod: $POD_NAME"
+sleep 75</code></pre>
+<p><code>POD_NAME</code> pochodzi z metadanych poda (Downward API). Porównaj je z pełną nazwą w CLI. Brak zgodności nie potwierdza mapowania — w takim przypadku zgłoś brak pola korelacji, bez dostępu do konfiguracji ARC. Ustaw lokalne <code>RUN_POD</code> na potwierdzoną nazwę. Przy wolnej puli faza oczekiwania może być za krótka, by ją zobaczyć.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z06" alt="Identyfikator runu wskazuje konkretny job, a nazwa podana przez runner pozwala odszukać jego pod w CLI."><figcaption>Schemat 06 · Łączymy odczyty po nazwie, nie po kolejności wierszy.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-arc-new-run-detal vps-arc-ready">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-07" data-task="7"><h3>Zadanie 7. Ten sam pod w Headlamp</h3>
+<p>Otwórz w Headlamp szczegóły swojego poda, póki job pracuje. Porównaj stan, węzeł i gotowość z CLI.</p>
+<p class="callout"><strong>Kryterium:</strong> jeden pod rozpoznany w obu widokach: nazwa, węzeł, faza i gotowość.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Pod runnera żyje krótko. Skopiuj jego nazwę z logu joba lub z listy podów, zanim zniknie.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<pre tabindex="0" aria-label="Stan swojego runnera"><code class="language-bash">kubectl --namespace arc-runners get pod "$RUN_POD" --output wide
+kubectl --namespace arc-runners get pod "$RUN_POD" \
+  --output 'custom-columns=NODE:.spec.nodeName,PHASE:.status.phase,READY:.status.conditions[?(@.type=="Ready")].status'</code></pre>
+<p>W <strong>Headlamp</strong>, z <code>arc-runners</code> w Allowed namespaces, otwórz Workloads → Pods i znajdź ten sam pod. W szczegółach porównaj węzeł i Conditions z odczytem z terminala. Metryk CPU i pamięci w <code>arc-runners</code> nie masz.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z07" alt="Ten sam pod można rozpoznać po nazwie w CLI i UI. Zużycie jest odrębnym pomiarem w czasie."><figcaption>Schemat 07 · Stan zasobu i próbka metryk pochodzą z różnych odczytów.</figcaption></figure>
+<p>Kadry demonstracyjne pokazują widok Headlamp na podach aplikacji.</p>
+
+<p class="frame-slot" data-kadry="vps-headlamp-filter vps-headlamp-metrics">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-08" data-task="8"><h3>Zadanie 8. Koniec zadania</h3>
+<p>Co dzieje się z podem po zakończeniu joba? Sprawdź usunięcie konkretnego obiektu, nawet jeśli w tej samej puli nadal pracują inne runnery.</p>
+<p class="callout"><strong>Kryterium:</strong> stan przed i po dla tej samej nazwy oraz wyjaśnienie, dlaczego kolejny job może dostać innego runnera.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Nie czekaj na pustą listę całej grupy. Listener ARC może nadal przyjmować pracę, choć Twój efemeryczny runner już zniknął.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<pre tabindex="0" aria-label="Obserwacja usunięcia konkretnego poda"><code class="language-bash">kubectl --namespace arc-runners wait --for=delete "pod/$RUN_POD" --timeout=2m
+kubectl --namespace arc-runners get pod "$RUN_POD" --ignore-not-found --output name</code></pre>
+<p>Zestaw wcześniejszy wiersz z brakiem obiektu po zakończeniu i statusem joba w Actions. Sam pusty wynik bez wcześniejszego odczytu mógłby oznaczać literówkę. Zakończ obserwację <code>Ctrl+C</code>. O następne przydziały dba istniejący ARC; student nie usuwa runnerów.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z08" alt="Pod runnera obsługuje job, job się kończy, a ARC usuwa jego efemeryczny pod."><figcaption>Schemat 08 · Życie runnera jest związane z zadaniem, nie z życiem węzła.</figcaption></figure>
+<p>Na zapisie próby demonstracyjnej porównaj pełne nazwy runnerów/podów z górnej tabeli i ostatnią liczbę podów w dolnej linii czasu.</p>
+
+<p class="frame-slot" data-kadry="vps-arc-terminating">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+</section>
+
+<section class="block" id="lab-3"><span class="task-level">Blok 03 · 60 min</span><h2>Pierwsze wdrożenie ręczne</h2>
+<p>Pracuj własnym kubeconfigiem na laptopie. Zacznij od pustego <code>k8s/</code>; piszesz pliki YAML, sprawdzasz je po stronie API, potem wykonujesz <code>kubectl apply</code>. Nie kopiuj gotowego rozwiązania przed próbą. Aplikacja nie wymaga Ingressu, NodePortu ani egressu do Internetu. Publiczne obrazy pobiera węzeł, a nie proces aplikacji.</p>
+<section class="task" id="zadanie-09" data-task="9"><h3>Zadanie 9. Deployment backendu</h3>
+<p>Napisz <code>k8s/backend-deployment.yaml</code> dla jednej repliki Pythona na porcie <code>8080</code> o nazwie <code>http</code>. Dopasuj selektor i etykietę, podaj digest A przed wysłaniem manifestu do API, wpisz <code>requests</code> i <code>limits</code> CPU/pamięci oraz samodzielnie zaprojektuj trzy sondy HTTP. Backend ma czekać 20 s przed nasłuchem. Daj mu ok. 40 s na start. Jak odróżnisz powolny start od restartu?</p>
+<p class="callout"><strong>Kryterium:</strong> własny manifest, udany rollout, zapis przejść <code>started</code>/<code>ready</code> i licznika restartów; uzasadnienie budżetu startu.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Sprawdź w <code>backend/app.py</code>, co zwracają <code>/healthz</code> i <code>/readyz</code>. Kubelet pyta pojedynczy pod, nie Service. Do pierwszego sukcesu sondy startowej sonda gotowości i żywotności czekają.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Przykład kompletnego manifestu. Jak w projekcie, <code>example.invalid/backend:render-first</code> to miejsce do podstawienia obrazu. <strong>Nie stosuj tego pliku surowym <code>apply --filename k8s/</code>.</strong> Przed każdym zapisem poniższe polecenie lokalnie wstawia pełny digest; w API nigdy nie powinien znaleźć się znacznik. Dobierz zasoby do kwot. Do pomiaru dwóch wersji dodajemy w backendzie <code>minReadySeconds: 12</code>.</p>
+<pre tabindex="0" aria-label="k8s/backend-deployment.yaml"><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend}
+spec:
+  replicas: 1
+  minReadySeconds: 12
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector: {matchLabels: {app: backend}}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: backend
+          image: example.invalid/backend:render-first
+          imagePullPolicy: Always
+          ports: [{name: http, containerPort: 8080}]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          env: [{name: STARTUP_DELAY_SECONDS, value: "20"}]
+          resources:
+            requests: {cpu: 100m, memory: 48Mi}
+            limits: {cpu: 250m, memory: 96Mi}
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 20
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 1
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 3
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {sizeLimit: 8Mi}}]</code></pre>
+<p>Przed <code>apply</code> włącz dwa widoki w osobnych terminalach z tym samym przydziałem. Pierwszy pokazuje stan kontenera; <code>Running</code> w kolumnie fazy poda samo nie dowodzi gotowości aplikacji.</p>
+<pre tabindex="0" aria-label="Obserwacja opóźnionego startu"><code class="language-bash">kubectl --namespace "$NS" get pods --watch --selector app=backend \
+  --output 'custom-columns=POD:.metadata.name,STARTED:.status.containerStatuses[0].started,READY:.status.containerStatuses[0].ready,RESTARTY:.status.containerStatuses[0].restartCount'</code></pre>
+<p>W drugim terminalu obserwuj zdarzenia własnego namespace: nowy pod nie ma jeszcze znanej nazwy.</p>
+<pre tabindex="0" aria-label="Zdarzenia przed utworzeniem backendu"><code class="language-bash">kubectl --namespace "$NS" events --watch</code></pre>
+<pre tabindex="0" aria-label="Walidacja i wdrożenie backendu"><code class="language-bash">export BACKEND_IMAGE="$BACK_A"
+export FRONTEND_IMAGE="$FRONT_A"
+# Funkcja wstawia obraz do manifestu i tylko go wypisuje.
+obraz_yaml() {
+  kubectl set image --local -f "k8s/$1-deployment.yaml" "$1=$2" -o yaml
+}
+obraz_yaml backend "$BACKEND_IMAGE" | kubectl -n "$NS" apply -f -
+kubectl -n "$NS" rollout status deployment/backend</code></pre>
+<p>Przy starcie odszukaj brak gotowości, pierwszy sukces <code>startupProbe</code>, potem gotowość i wynik restartów. Teoretyczny budżet to w przybliżeniu <code>2 s × 20</code>, nie czas zmierzony. <code>minReadySeconds</code> odczekuje po uzyskaniu gotowości na potrzeby dostępności Deploymentu; nie opóźnia wejścia gotowego poda do obsługi ruchu. Przy błędzie zajrzyj do Events wyłącznie własnego poda.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z09" alt="Kubelet zaczyna od startupProbe. Po pierwszym sukcesie sprawdza gotowość i żywotność."><figcaption>Schemat 09 · Start kontenera i gotowość na ruch to osobne warunki.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-apply-backend vps-pod-conditions">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-10" data-task="10"><h3>Zadanie 10. Service i dostęp z laptopa</h3>
+<p>Napisz <code>k8s/backend-service.yaml</code> dla wewnętrznego <code>Service/backend</code>. Połącz port Service o nazwie <code>http</code> z portem poda. Zanim utworzysz frontend, uzyskaj <code>/version</code> przez lokalny <code>kubectl proxy</code>.</p>
+<p class="callout"><strong>Kryterium:</strong> zgodny selektor, gotowy endpoint oraz HTTP 200 z <code>component=backend</code> i <code>git_sha=SHA_A</code> przez ścieżkę <code>backend:http/proxy/version</code>.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>W <code>backend:http</code> drugi człon to nazwa portu <em>Service</em>. Samo istnienie ClusterIP nie dowodzi, że za usługą jest gotowy pod.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<pre tabindex="0" aria-label="k8s/backend-service.yaml"><code class="language-yaml">apiVersion: v1
+kind: Service
+metadata: {name: backend}
+spec:
+  type: ClusterIP
+  selector: {app: backend}
+  ports: [{name: http, port: 8080, targetPort: http}]</code></pre>
+<pre tabindex="0" aria-label="Terminal A: wdrożenie Service i lokalny proxy API"><code class="language-bash">kubectl -n "$NS" apply -f k8s/backend-service.yaml
+kubectl -n "$NS" get endpointslice
+kubectl proxy --port=8001</code></pre>
+<pre tabindex="0" aria-label="Terminal B: odczyt HTTP przez prywatne API klastra"><code class="language-bash">curl "http://127.0.0.1:8001/api/v1/namespaces/$NS/services/backend:http/proxy/version"
+# git_sha ma być równy SHA_A</code></pre>
+<p><strong>Alternatywa: <code>kubectl port-forward</code>.</strong> Prostszy adres, bez ścieżki API. Zostaw w osobnym terminalu. Po wymianie poda backendu uruchom polecenie ponownie.</p>
+<pre tabindex="0" aria-label="Backend przez port-forward"><code class="language-bash">kubectl -n "$NS" port-forward service/backend 8082:8080
+# W drugim terminalu:
+curl http://127.0.0.1:8082/version</code></pre>
+<p>Uwierzytelnia się lokalny <code>kubectl</code>; nie doklejaj tokena do URL. Brak połączenia z <code>127.0.0.1</code> oznacza najpierw sprawdzenie terminala A. Przy 401 sprawdź ważność dostępu; przy 403 — namespace i prawo <code>get</code> do <code>services/proxy</code>. Przy 503 sprawdź selektor, gotowość EndpointSlice i port. Przy 404 rozróżnij brak Service w API od nieznanej ścieżki w aplikacji. Jeżeli potrzebna trasa API → backend jest niedostępna, zgłoś wynik, nie zmieniaj reguł. Proxy możesz zatrzymać przez <code>Ctrl+C</code> i wznowić później na tym samym porcie.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z10" alt="Laptop wysyła żądanie do lokalnego kubectl proxy; API klastra obsługuje services/proxy i dociera do backendu."><figcaption>Schemat 10 · Pierwszy test HTTP nie zależy od Nginx ani od DNS w przeglądarce.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-api-curl">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-11" data-task="11"><h3>Zadanie 11. Frontend na laptopie</h3>
+<p>Zaprojektuj drugi Deployment i Service, tym razem dla obrazu frontendowego. Samodzielnie wpisz trzy sondy i zasoby. Wyświetl stronę przez ten sam <code>kubectl proxy</code> z laptopa i sprawdź oba pełne SHA.</p>
+<p class="callout"><strong>Kryterium:</strong> <code>k8s/frontend-deployment.yaml</code> i <code>k8s/frontend-service.yaml</code>, udany rollout oraz osobno SHA Nginx i SHA Pythona pod jednym lokalnym adresem.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Nginx nasłuchuje na 8080. Sprawdzaj sondami jego lokalne ścieżki. Gdy backend przestanie odpowiadać, strona frontendu nadal powinna móc się wyświetlić.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Wykorzystaj strukturę manifestów z zadań 9 i 10. W nowej parze <strong>wszystkie</strong> nazwy <code>metadata.name</code>, nazwa kontenera oraz wszystkie wartości etykiet/selekcji <code>app</code> to <code>frontend</code>. Jedna replika; znacznik <code>example.invalid/frontend:render-first</code> zastąpisz przy wdrożeniu wartością <code>FRONTEND_IMAGE</code>. Usuń backendowe <code>env</code> i pomiarowe <code>minReadySeconds</code>. Ustaw <code>runAsUser</code>, <code>runAsGroup</code> i <code>fsGroup</code> na <strong>101</strong> (proces Nginx). Zachowaj system plików tylko do odczytu i zapisywalny <code>/tmp</code> z <code>emptyDir</code>. Port kontenera i Service: <code>http:8080</code>, Service typu <code>ClusterIP</code>. Poniżej część kontenera do sprawdzenia po samodzielnym napisaniu:</p>
+<pre tabindex="0" aria-label="Zasoby i trzy sondy kontenera frontend"><code class="language-yaml">resources:
+  requests: {cpu: 50m, memory: 32Mi}
+  limits: {cpu: 150m, memory: 64Mi}
+startupProbe:
+  exec: {command: [pidof, nginx]}
+  periodSeconds: 2
+  timeoutSeconds: 1
+  failureThreshold: 20
+readinessProbe:
+  exec: {command: [test, '-s', /site/index.html]}
+  periodSeconds: 2
+  timeoutSeconds: 1
+  failureThreshold: 1
+livenessProbe:
+  exec: {command: [pidof, nginx]}
+  periodSeconds: 5
+  timeoutSeconds: 1
+  failureThreshold: 3</code></pre>
+<pre tabindex="0" aria-label="Terminal A: wdrożenie i tunel tylko na laptopie"><code class="language-bash"># obraz_yaml i FRONTEND_IMAGE z zadania 9.
+obraz_yaml frontend "$FRONTEND_IMAGE" | kubectl -n "$NS" apply -f -
+kubectl -n "$NS" apply -f k8s/frontend-service.yaml
+kubectl -n "$NS" rollout status deployment/frontend
+# kubectl proxy z zadania 10 nadal działa.</code></pre>
+<pre tabindex="0" aria-label="Terminal B: dwa niezależne odczyty wersji"><code class="language-bash">FRONT_URL="http://127.0.0.1:8001/api/v1/namespaces/$NS/services/frontend:http/proxy"
+curl "$FRONT_URL/revision.txt"
+curl "$FRONT_URL/api/version"</code></pre>
+<p><strong>Alternatywa: <code>kubectl port-forward</code>.</strong> W przeglądarce otwórz http://127.0.0.1:8080/. W kolejnych zadaniach możesz używać tego adresu jako <code>FRONT_URL</code>.</p>
+<pre tabindex="0" aria-label="Frontend przez port-forward"><code class="language-bash">kubectl -n "$NS" port-forward service/frontend 8080:8080
+# W drugim terminalu:
+FRONT_URL=http://127.0.0.1:8080
+curl "$FRONT_URL/revision.txt"
+curl "$FRONT_URL/api/version"</code></pre>
+<p>Wpisz w przeglądarce adres wypisany przez <code>printf '%s/\n' "$FRONT_URL"</code>, z ukośnikiem na końcu. Nginx serwuje HTML i przekazuje względne żądanie <code>api/version</code> do backendu.</p>
+<p><strong>Co widzi klient?</strong> Zostaw <code>kubectl proxy</code> otwarty. W terminalu HTTP włącz podgląd: <code>--follow</code> dopisuje kolejne wyniki na ekranie, a <code>--interval 1</code> ustawia sekundę przerwy między wywołaniami. W starszej wersji pomiń <code>--follow</code>. Jeśli korzystasz z proxy HTTP, dodaj <code>127.0.0.1</code> do <code>no_proxy</code>.</p>
+<pre tabindex="0" aria-label="Historia odpowiedzi przez ten sam tunel do frontendu"><code class="language-bash">export URL="$FRONT_URL/api/version"
+watch -n 1 'curl -s "$URL"'</code></pre>
+<p><strong>Co widzi klaster?</strong> W drugim terminalu zostaw strumień z zadania 9 lub uruchom go ponownie:</p>
+<pre tabindex="0" aria-label="Zdarzenia równolegle z ruchem HTTP"><code class="language-bash">kubectl --namespace "$NS" events --watch</code></pre>
+<figure class="case-figure scheme"><img src="schematy.svg#z11" alt="Przeglądarka dociera przez kubectl proxy do usługi frontendu. Nginx podaje stronę i odpytuje Service backend."><figcaption>Schemat 11 · Dwa SHA na stronie pochodzą z dwóch obrazów.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-browser-backend vps-browser-frontend">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-12" data-task="12"><h3>Zadanie 12. Gotowość a restart</h3>
+<p>Na tej samej replice backendu zakłóć kolejno tylko <code>/readyz</code>, potem tylko <code>/healthz</code>. Porównaj UID poda, <code>restartCount</code>, warunki endpointu i HTTP. Nie edytuj Deploymentu podczas pomiaru: zmiana szablonu poda mogłaby wymienić pod.</p>
+<p class="callout"><strong>Kryterium:</strong> utrata gotowości bez restartu i zaobserwowany restart kontenera po błędzie liveness; stan naprawiony przed blokiem 4.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p><code>backend/app.py</code> czyta dwa lokalne znaczniki w <code>/tmp</code>. Wstawiaj po jednym. Endpoint może nadal być zapisany w EndpointSlice z <code>ready=false</code>.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Oba komponenty mają być gotowe. Zostaw podgląd HTTP z zadania 11. W terminalu zdarzeń zatrzymaj poprzedni widok przez <code>Ctrl+C</code>. <strong>Przed pierwszym <code>touch</code></strong> włącz filtr jednej repliki backendu i pozostaw go na czas obu prób:</p>
+<pre tabindex="0" aria-label="Zdarzenia tylko badanego poda, przed zakłóceniem sond"><code class="language-bash">POD=$(kubectl -n "$NS" get pod -l app=backend -o name)
+kubectl -n "$NS" events --for "$POD" --watch</code></pre>
+<p>W drugim terminalu wybierz pod backendu i wyłącz jego gotowość:</p>
+<pre tabindex="0" aria-label="Migawki gotowości i próba readiness"><code class="language-bash">FRONT_URL="http://127.0.0.1:8001/api/v1/namespaces/$NS/services/frontend:http/proxy"
+POD=$(kubectl -n "$NS" get pod -l app=backend -o name)
+kubectl -n "$NS" exec "$POD" -- touch /tmp/fail-readyz
+# Po kilku sekundach: READY 0/1, endpoint niegotowy, restartów brak.
+kubectl -n "$NS" get pods -l app=backend
+kubectl -n "$NS" get endpointslice</code></pre>
+<p><strong>Alternatywa: <code>kubectl port-forward</code>.</strong> Jeśli działa <code>port-forward</code> frontendu na 8080, ustaw ten adres zamiast adresu przez proxy.</p>
+<pre tabindex="0" aria-label="Adres frontendu dla prób sond"><code class="language-bash">FRONT_URL=http://127.0.0.1:8080</code></pre>
+<p>Ponawiaj <code>ep</code>, aż nie będzie gotowego backendu. Zestaw zdarzenie readiness z odpowiedzią Nginx: czy nadal można pobrać stronę? Potem usuń znacznik.</p>
+<pre tabindex="0" aria-label="Strona i API bez gotowego backendu, następnie naprawa"><code class="language-bash">curl -i "$FRONT_URL/"
+curl -i "$FRONT_URL/api/version"
+kubectl -n "$NS" exec "$POD" -- rm /tmp/fail-readyz
+kubectl -n "$NS" get pods -l app=backend</code></pre>
+<p>Przed próbą liveness poczekaj na <code>ready=true</code> w EndpointSlice i powrót SHA A po HTTP. Strumień zdarzeń tego samego poda ma nadal działać.</p>
+<pre tabindex="0" aria-label="Próba liveness na tym samym podzie"><code class="language-bash">kubectl -n "$NS" exec "$POD" -- touch /tmp/fail-healthz
+# Obserwuj: kubelet zrestartuje kontener.
+kubectl -n "$NS" get pods -l app=backend --watch</code></pre>
+<p>W zdarzeniach szukaj <code>Unhealthy</code> i <code>Killing</code>. Poczekaj, aż wzrośnie licznik restartów i pod znów będzie gotowy:</p>
+<pre tabindex="0" aria-label="Potwierdzenie powrotu po restarcie"><code class="language-bash">kubectl -n "$NS" get pods -l app=backend
+curl "$FRONT_URL/api/version"</code></pre>
+<p>Nie uznawaj natychmiastowego <code>wait Ready</code> za restart. Porównaj UID i licznik przed/po oraz pierwszy sukces nowej sondy startowej. Nowy proces usuwa znacznik liveness przy starcie. Jeśli przerywasz próbę, usuń z <strong>własnego</strong> poda oba znaczniki i potwierdź gotowość oraz SHA A po HTTP.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z12" alt="Błąd readiness wycofuje endpoint z ruchu; po osiągnięciu progu błędów liveness kubelet restartuje kontener w tym samym podzie."><figcaption>Schemat 12 · UID identyfikuje pod; licznik restartów opisuje kontener.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-pod-conditions">Widok z wykonanej próby na VPS-ach pracowni.</p>
+<div data-lab-extra="vps-readiness">
+<figure class="case-figure live-frame"><a class="screenshot-link" href="../../lectures/arc-k3s/screenshots/vps-readiness.png" target="_blank" rel="noopener noreferrer"><img src="../../lectures/arc-k3s/screenshots/vps-readiness.png" loading="lazy" alt="Próba readiness na VPS-ach: ten sam pod jest Running, lecz nie jest gotowy."></a><figcaption><strong>Kadr z nowej próby · </strong>Próba readiness na VPS-ach: ten sam pod jest Running, lecz nie jest gotowy.</figcaption></figure>
+</div>
+</details></section>
+</section>
+
+<section class="block" id="lab-4"><span class="task-level">Blok 04 · 40 min</span><h2>Dwie strategie pod ruchem</h2>
+<p>W obu próbach zmienisz <strong>ten sam backend z A na B</strong>. Pozostaw jeden proces <code>kubectl proxy</code> na porcie 8001 i ten sam URL usługi frontendu. Nie zmieniaj Nginx, liczby replik, opóźnienia startu ani częstotliwości żądań.</p>
+<section class="task" id="zadanie-13" data-task="13"><h3>Zadanie 13. Para A, para B i pomiar HTTP</h3>
+<p>Przygotuj drugą wersję z innym SHA, nie wdrażając jej jeszcze. Zachowaj dokładną konfigurację A. Ile miejsca w kwocie potrzebujesz na dodatkowy pod podczas RollingUpdate?</p>
+<p class="callout"><strong>Kryterium:</strong> dwie pary digestów, <code>SHA_A ≠ SHA_B</code>, działający punkt przywracania A i próbka HTTP przed zmianą.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Nie nazywaj drugiego buildu tego samego commita wersją B. Zmień np. jedno zdanie w HTML; oba joby muszą zbudować obrazy z nowej rewizji.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Przeprowadź zmianę tekstu strony przez zwykły proces swojej kopii na <code>main</code>. Możesz rozpocząć ten build już w bloku 3, po zapisaniu A. Odnotuj <code>SHA_B</code>, <code>BACK_B</code> i <code>FRONT_B</code>. Deploymenty mają nadal działać na A. Dla przykładowych manifestów frontend + dwa backendy w trakcie tej aktualizacji potrzebują łącznie 3 podów, 250m CPU i 128Mi pamięci w requests. Gdy później CI zmieni oba komponenty naraz, zaplanuj również drugi frontend (razem 300m i 160Mi). Porównaj z własnymi wartościami i innymi obciążeniami. Gdy zabraknie miejsca, z prowadzącym sprawdź dobór zasobów aplikacji bez zmiany limitów stanowiska.</p>
+<pre tabindex="0" aria-label="Punkt przywracania czterech manifestów w terminalu wdrożeń"><code class="language-bash">kubectl -n "$NS" get deployment -o wide
+kubectl -n "$NS" describe resourcequota</code></pre>
+<p>Zostaw <code>kubectl proxy</code> włączony. Zdefiniuj funkcję, która co sekundę pyta aplikację; wystarczy raz na obie serie.</p>
+<pre tabindex="0" aria-label="Jedno żądanie, jeden wiersz TSV; definicja w terminalu pomiarowym"><code class="language-bash">export URL="http://127.0.0.1:8001/api/v1/namespaces/$NS/services/frontend:http/proxy/api/version"
+# Jedno żądanie na sekundę: czas, odpowiedź i kod HTTP.
+probkuj() {
+  while true; do
+    echo "$(date +%T) $(curl -s -m 2 -w ' HTTP %{http_code}' "$URL" | tr -d '\n')"
+    sleep 1
+  done
+}</code></pre>
+<p><strong>Alternatywa: <code>kubectl port-forward</code>.</strong> Mierz przez frontend: jego pod się nie zmienia, gdy wymieniasz backend, więc przekierowanie działa przez całą próbę.</p>
+<pre tabindex="0" aria-label="Pomiar przez port-forward"><code class="language-bash">kubectl -n "$NS" port-forward service/frontend 8080:8080
+# W terminalu pomiarowym, po zdefiniowaniu funkcji:
+export URL=http://127.0.0.1:8080/api/version</code></pre>
+<p>Przed zmianą każdy wiersz zawiera godzinę, JSON z SHA A i nazwą poda oraz <code>HTTP 200</code>.</p>
+<p><code>tee</code> pokazuje odpowiedzi na ekranie i zapisuje je do pliku.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z13" alt="Sprawdzone wydanie A zostaje punktem przywracania. Drugi commit dostarcza oddzielne obrazy B, a ruch ma wspólny punkt pomiaru."><figcaption>Schemat 13 · Znana wersja to para adresów z digestem oraz odpowiadające im SHA.</figcaption></figure>
+
+
+<p class="frame-slot" data-kadry="vps-stage-a-curl">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-14" data-task="14"><h3>Zadanie 14. RollingUpdate A → B</h3>
+<p>Włącz pomiar przed zmianą. Zaktualizuj tylko backend do B z <code>maxSurge: 1</code> i <code>maxUnavailable: 0</code>. Kiedy podczas przejścia pod tym samym URL-em odpowiada A, a kiedy B?</p>
+<p class="callout"><strong>Kryterium:</strong> seria z kodami, SHA i nazwami podów przed, w trakcie i po zmianie; gotowość dwóch wersji i liczba próbek od każdego poda. Opisz, czy odpowiedziały oba w oknie nakładania.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p><code>minReadySeconds: 12</code> daje czas na obserwację: Service może kierować ruch do nowego gotowego poda, zanim Deployment uzna go za dostępny i zwolni stary.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Terminal 1: działający proxy z zadania 10. Terminal 2: watch i curl. Terminal 3: <code>kubectl --namespace "$NS" events --watch</code>. Terminal 4: zmiana obrazu. <a href="../../lectures/arc-k3s/index.html#49">Rzeczywista zmiana A → B w strumieniu HTTP</a>.</p>
+<pre tabindex="0" aria-label="Pody backendu, ich gotowość i obrazy"><code class="language-bash">kubectl --namespace "$NS" get pods --watch --selector app=backend \
+  --output 'custom-columns=POD:.metadata.name,READY:.status.containerStatuses[0].ready,OBRAZ:.spec.containers[0].image'</code></pre>
+<pre tabindex="0" aria-label="Pody i warunek ready w EndpointSlice backendu"><code class="language-bash">kubectl --namespace "$NS" get endpointslice --watch --selector kubernetes.io/service-name=backend \
+  --output 'custom-columns=SLICE:.metadata.name,PODY:.endpoints[*].targetRef.name,READY:.endpoints[*].conditions.ready'</code></pre>
+<p>Zacznij zapis do pliku i zakończ go przez Ctrl+C po wymianie.</p>
+<pre tabindex="0" aria-label="Terminal pomiarowy: seria RollingUpdate"><code class="language-bash">probkuj | tee rolling.log   # Ctrl+C po zakończeniu wymiany</code></pre>
+<p>Po trzech pierwszych odpowiedziach 200 z SHA A zastosuj w terminalu wdrożeń nowy obraz backendu. Zapisz czas zmiany i zakończenia rolloutu. Przy dwóch gotowych endpointach zanotuj UTC i nazwy podów: czy oba odpowiadają w tym oknie?</p>
+<pre tabindex="0" aria-label="Aktualizacja backendu bez zatrzymywania frontendu"><code class="language-bash">obraz_yaml backend "$BACK_B" | kubectl -n "$NS" apply -f -
+kubectl -n "$NS" rollout status deployment/backend</code></pre>
+<p>Poczekaj na koniec zapisu HTTP. Porównaj wiersze z czasem i gotowością obu wersji. Rozkład nie musi wynosić 50/50; jeśli podczas nakładania nie zaobserwujesz odpowiedzi obu podów, tak zapisz. Brak błędów w próbkach nie dowodzi ciągłości dla wszystkich klientów. Wspólne polecenie do zliczeń znajdziesz w zadaniu 15.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z14" alt="RollingUpdate: początkowo ruch odbiera A, potem przez pewien czas mogą go odbierać gotowe A i B, na końcu tylko B."><figcaption>Schemat 14 · Możliwy przebieg obsługi ruchu, nie histogram z próby.</figcaption></figure>
+<p><a href="../../lectures/arc-k3s/pomiary/vps-rolling.tsv" download>Porównaj z serią RollingUpdate na VPS-ach </a>. To materiał do odczytu po własnym pomiarze.</p>
+
+<p class="frame-slot" data-kadry="vps-watch-rolling vps-rolling-two-pods">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-15" data-task="15"><h3>Zadanie 15. Recreate A → B</h3>
+<p>Przywróć backend A i powtórz <em>ten sam</em> eksperyment metodą Recreate. Czy brak gotowych backendów i brak jakiejkolwiek odpowiedzi HTTP to to samo?</p>
+<p class="callout"><strong>Kryterium:</strong> druga seria z tego samego URL, te same warunki i zestawienie kodów oraz wersji z obiema strategiami. Potrafisz odróżnić błąd Nginx od błędu tunelu.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Najpierw wróć do A i poczekaj na gotowość. Z manifestu ze strategią <code>Recreate</code> usuń opcje <code>rollingUpdate</code>.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<pre tabindex="0" aria-label="Ujednolicenie warunków początkowych przed drugą serią"><code class="language-bash">obraz_yaml backend "$BACK_A" | kubectl -n "$NS" apply -f -
+kubectl -n "$NS" rollout status deployment/backend
+curl "$URL"</code></pre>
+<p>W lokalnym pliku backendu zastąp blok strategii przez <code>strategy: {type: Recreate}</code> i zastosuj go z obrazem A. Nie zmieniaj opóźnienia startu, zasobów ani liczby replik.</p>
+<pre tabindex="0" aria-label="Terminal pomiarowy: seria Recreate"><code class="language-bash">probkuj | tee recreate.log   # Ctrl+C po zakończeniu wymiany</code></pre>
+<p>Tak jak poprzednio, po trzech pierwszych odpowiedziach 200 z SHA A zastosuj przygotowaną zmianę. Tym razem jeden zapis zmienia strategię i obraz.</p>
+<pre tabindex="0" aria-label="Recreate backendu w terminalu wdrożeń"><code class="language-bash">obraz_yaml backend "$BACK_B" | kubectl -n "$NS" apply -f -
+kubectl -n "$NS" rollout status deployment/backend</code></pre>
+<p>Po obu pomiarach porównaj liczbę udanych i błędnych odpowiedzi.</p>
+<pre tabindex="0" aria-label="Liczba próbek dla każdego kodu, SHA i poda"><code class="language-bash">grep -c "HTTP 200" rolling.log recreate.log
+grep -c "HTTP 502" rolling.log recreate.log</code></pre>
+<p>Gdy backendu nie ma, Nginx zwraca zwykle 502 lub 504. <code>HTTP 000</code> oznacza brak odpowiedzi.</p>
+<p>Dopiero <em>po</em> porównaniu wykonaj <code>obraz_yaml frontend "$FRONT_B" | kubectl --namespace "$NS" apply --filename -</code> i <code>kubectl --namespace "$NS" rollout status deployment/frontend</code>. Pozostaw ten sam proces kubectl proxy; sprawdź obie odpowiedzi B przed rollbackiem.</p>
+<p><strong>Z <code>port-forward</code>:</strong> po wymianie poda <em>frontendu</em> przerwij przekierowanie przez Ctrl+C i uruchom je ponownie. Wymiana samego backendu tego nie wymaga.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z15" alt="Recreate: stary backend kończy pracę przed gotowością nowego. Działający frontend może zwracać błąd pośrednika."><figcaption>Schemat 15 · Obserwowany klient to wciąż ten sam Nginx, choć backend przez chwilę nie jest dostępny.</figcaption></figure>
+<p><a href="../../lectures/arc-k3s/pomiary/vps-recreate.tsv" download>Porównaj z serią Recreate na VPS-ach </a>.</p>
+
+<p class="frame-slot" data-kadry="vps-watch-recreate vps-recreate-outage">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-16" data-task="16"><h3>Zadanie 16. Powrót do A</h3>
+<p>Odtwórz poprzednią parę A bez przebudowywania obrazów. Przywróć również zwykłą strategię na kolejne wydania. Co sprawdzisz poza sukcesem <code>apply</code>?</p>
+<p class="callout"><strong>Kryterium:</strong> dwa pierwotne digesty w Deploymentach, gotowość obu i HTTP z SHA A z każdego komponentu.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p><code>rollout undo</code> cofa szablon poda jednego Deploymentu; strategii nie zmienia.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Przywróć w pliku backendu strategię RollingUpdate i wdróż oba obrazy A. Jeden krok wstecz dla pojedynczego Deploymentu robi też <code>kubectl rollout undo</code>.</p>
+<pre tabindex="0" aria-label="Powrót obu komponentów do zapisanych digestów"><code class="language-bash">obraz_yaml backend "$BACK_A" | kubectl -n "$NS" apply -f -
+obraz_yaml frontend "$FRONT_A" | kubectl -n "$NS" apply -f -
+kubectl -n "$NS" rollout status deployment/backend
+kubectl -n "$NS" rollout status deployment/frontend
+
+# Historia i cofnięcie o jedną wersję:
+kubectl -n "$NS" rollout history deployment/backend
+# kubectl -n "$NS" rollout undo deployment/backend</code></pre>
+<p>Pozostaw ten sam proces <code>kubectl proxy</code>. Porównaj <code>/revision.txt</code> i <code>git_sha</code> z <code>/api/version</code> z <code>SHA_A</code>. Zostaw w <code>k8s/</code> działającą konfigurację A jako podstawę następnego bloku. Do gita dodawaj konkretne manifesty aplikacji, nie pliki dostępowe.</p>
+<p><strong>Z <code>port-forward</code>:</strong> po wymianie poda <em>frontendu</em> przerwij przekierowanie przez Ctrl+C i uruchom je ponownie. Wymiana samego backendu tego nie wymaga.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z16" alt="Z zapisanej pary A wracają dwa konkretne obrazy, a odpowiedzi obu komponentów ponownie mają SHA A."><figcaption>Schemat 16 · Powrót wersji sprawdzamy na poziomie specyfikacji i aplikacji.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-stage-a">Widok z wykonanej próby na VPS-ach pracowni.</p>
+<div data-lab-extra="vps-rollback">
+<figure class="case-figure live-frame"><a class="screenshot-link" href="../../lectures/arc-k3s/screenshots/vps-rollback.png" target="_blank" rel="noopener noreferrer"><img src="../../lectures/arc-k3s/screenshots/vps-rollback.png" loading="lazy" alt="Po przywróceniu obu digestów A przeglądarka znów pokazuje wydanie A po obu stronach."></a><figcaption><strong>Kadr z nowej próby · </strong>Po przywróceniu obu digestów A przeglądarka znów pokazuje wydanie A po obu stronach.</figcaption></figure>
+</div>
+</details></section>
+</section>
+
+<section class="block" id="lab-5"><span class="task-level">Blok 05 · 35 min</span><h2>Od odczytu do deployu OIDC</h2>
+<p>Teraz klientem API będzie job. W pierwszej próbie wolno mu tylko pobrać listę podów. Następnie usuniesz ten sekret. <strong>Pierwszy zapis z CI nastąpi dopiero z tożsamością OIDC</strong> (OpenID Connect); nie przejmujesz kubeconfigu z laptopa.</p>
+<section class="task" id="zadanie-17" data-task="17"><h3>Zadanie 17. Sekret tylko do listy podów</h3>
+<p>W oddzielnym workflow uruchamianym ręcznie na <code>tdo-arc</code> wykonaj jedynie <code>kubectl get pods</code> we własnym namespace. Użyj krótkotrwałego poświadczenia czytelnika wydanego na to stanowisko. Jak w RBAC nazywa się operacja listowania?</p>
+<p class="callout"><strong>Kryterium:</strong> własna lista podów w logu joba, bez wartości sekretu, zapisu do klastra, <code>id-token: write</code> ani dostępu do Kubernetes Secrets.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p><code>kubectl get pods</code> bez nazwy wykonuje <code>list</code> na zasobie <code>pods</code>. <code>get</code> byłoby potrzebne do odczytu pojedynczego nazwanego poda; <code>watch</code> nie jest tu potrzebne.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Token tylko do odczytu masz na końcu swojego pliku z dostępem. Zapisz go w Settings → Secrets and variables → Actions → <strong>Repository secrets</strong> jako <code>K3S_READ_TOKEN</code>. Pozwala wyłącznie listować pody w Twoim namespace.</p>
+<p>Dodaj plik <code>.github/workflows/read-pods.yml</code>. Jedynym poleceniem przeciwko API jest lista podów:</p>
+<pre tabindex="0" aria-label="Osobny workflow tylko do get pods"><code class="language-yaml" data-embedded="github-actions">name: Smoke – odczyt podów
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  read-pods:
+    if: github.ref == 'refs/heads/main' &amp;&amp; vars.CI_RUNNER == 'tdo-arc'
+    runs-on: tdo-arc
+    environment: lab-readonly
+    steps:
+      - name: Przygotuj kubectl
+        uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4
+        with: {version: v1.36.1}
+      - name: Tylko kubectl get pods
+        run: |
+          echo "${{ vars.K3S_CA_B64 }}" | base64 -d &gt; ca.crt
+          kubectl --server="${{ vars.K3S_API_SERVER }}" --certificate-authority=ca.crt \
+            --token="${{ secrets.K3S_READ_TOKEN }}" --namespace="${{ vars.K3S_NAMESPACE }}" get pods</code></pre>
+<p><a href="https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47419390562">Zakończony pokaz z VPS-ów</a>. Uruchom workflow z <code>main</code> i porównaj listę ze swoim laptopem. <code>lab-readonly</code> jest przygotowanym środowiskiem joba; w tym ćwiczeniu nie dodawaj do niego drugiej kopii sekretu o tej samej nazwie. Nie przypisuj tokena na poziomie całego workflow. Po usunięciu z repozytorium wcześniej wydany token wygasa zgodnie ze swoim TTL.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z17" alt="Osobny sekret repozytorium loguje czytelnika. Jego uprawnienie list pods obejmuje tylko własny namespace."><figcaption>Schemat 17 · Polecenie CLI brzmi „get pods”, ale czasownik API to „list”.</figcaption></figure>
+
+
+<p class="frame-slot" data-kadry="vps-read-log">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-18" data-task="18"><h3>Zadanie 18. Tożsamość zadania</h3>
+<p>Usuń repozytoryjny <code>K3S_READ_TOKEN</code> po próbie odczytu. Do CI dodaj nowy, zależny od obu buildów job <code>deploy</code>. Tylko on może pozyskać krótkotrwały token OIDC dla odbiorcy <code>tdo-k3s</code>. Najpierw potwierdź jego tożsamość i granicę praw bez modyfikowania aplikacji.</p>
+<p class="callout"><strong>Kryterium:</strong> job wskazuje własną tożsamość workflow, <code>patch deployments</code> jest dozwolone u siebie i niedozwolone poza stanowiskiem; sekret czytelnika jest usunięty.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p><code>id-token: write</code> pozwala prosić GitHuba o token. O tym, czy API go przyjmie i co wolno zmienić, decydują skonfigurowane zaufanie i RBAC. <code>auth can-i</code> pyta o prawo bez wykonywania zapisu.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>W tym zadaniu uruchom <strong>tylko krok logowania</strong>. Krok pobiera od GitHuba token dla <code>tdo-k3s</code> i wpisuje go do kubeconfigu. Sprawdź tożsamość przez <code>kubectl auth whoami</code>, a prawa dopisanymi poleceniami <code>kubectl auth can-i patch deployments</code> (u siebie i z <code>--namespace kube-system</code>).</p>
+<p>W istniejącym <code>.github/workflows/ci.yml</code> dopisz poniższy wpis na poziomie <code>jobs.frontend</code> i <code>jobs.backend</code> (wewnątrz <code>jobs:</code>). Zachowaj dokładne identyfikatory jobów. Na poziomie całego workflow dodaj <code>concurrency</code> z <code>group: release-${{ github.ref }}</code> i <code>cancel-in-progress: false</code>, żeby wydania tej kopii nie wdrażały się równocześnie.</p>
+<pre tabindex="0" aria-label="Job deploy na końcu workflow CI"><code class="language-yaml" data-embedded="github-actions">deploy:
+  needs: [frontend, backend]
+  if: vars.CI_RUNNER == 'tdo-arc' &amp;&amp; github.ref == 'refs/heads/main'
+  runs-on: tdo-arc
+  environment: lab
+  permissions: {contents: read, id-token: write}
+  steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+    - name: Przygotuj kubectl
+      uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4
+      with: {version: v1.36.1}
+    - name: Logowanie do K3s przez OIDC
+      run: |
+        TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          "$ACTIONS_ID_TOKEN_REQUEST_URL&amp;audience=tdo-k3s" | jq -r .value)
+        echo "${{ vars.K3S_CA_B64 }}" | base64 -d &gt; ca.crt
+        kubectl config set-cluster k3s --server="${{ vars.K3S_API_SERVER }}" --certificate-authority=ca.crt
+        kubectl config set-credentials ci --token="$TOKEN"
+        kubectl config set-context lab --cluster=k3s --user=ci --namespace="${{ vars.K3S_NAMESPACE }}"
+        kubectl config use-context lab
+        kubectl auth whoami
+    # Tutaj w zadaniu 19 dodasz krok wdrożenia.</code></pre>
+<p>W logu kroku <strong>Logowanie do K3s przez OIDC</strong> odszukaj wynik <code>kubectl auth whoami</code> oraz <code>can-i</code>: <code>yes</code> dla zmiany Deploymentów u siebie, <code>no</code> w <code>kube-system</code>. To ostatnie jest pytaniem o uprawnienia, nie próbą zapisu. </p>
+<p>Rola deployu jest już ograniczona do Twojego namespace: <code>get/create/patch</code> na Services i Deployments, <code>list/watch</code> na Deployments dla obserwacji rolloutu oraz <code>get</code> na <code>services/proxy</code> tylko dla <code>backend:http</code> i <code>frontend:http</code>. <code>auth whoami</code> i <code>can-i</code> to zapytania o siebie. Job nie potrzebuje Secrets, RBAC, tworzenia namespace, <code>pods/exec</code> ani <code>pods/portforward</code> — tunel na laptopie korzysta z osobnych praw człowieka. Przy 401 sprawdź odbiorcę, ważność tokena i zaufaną gałąź/Environment z prowadzącym. Przy 403 sprawdź namespace i <code>can-i</code>; nie dodawaj zapasowego tokena.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z18" alt="GitHub wydaje token OIDC dla ustalonego odbiorcy. API rozpoznaje job, a RBAC ogranicza go do przydzielonej przestrzeni."><figcaption>Schemat 18 · Wystawienie tokena, uwierzytelnienie i autoryzacja to trzy decyzje.</figcaption></figure>
+<p>W odczycie joba znajdź tożsamość z <code>auth whoami</code> i porównaj wyniki <code>can-i</code>. Sam zielony stan deployu nie identyfikuje klienta API.</p>
+
+<p class="frame-slot" data-kadry="vps-oidc-login-detal">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-19" data-task="19"><h3>Zadanie 19. Deploy po obu buildach</h3>
+<p>Po kroku logowania dodaj do tego samego joba osobny krok wdrożenia. W kroku <code>run</code> użyj swoich manifestów z <code>k8s/</code> i digestów z <code>needs</code>. Wykonaj <code>kubectl set image</code>, <code>kubectl apply</code> i weryfikację rolloutu. </p>
+<p class="callout"><strong>Kryterium:</strong> oba obrazy w specyfikacjach odpowiadają wyjściom buildów, oba rollouty kończą się powodzeniem.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Zastosowanie najpierw manifestu z obrazem A, a zaraz potem nowego obrazu może wywołać dwa rollouty. <code>set image --local --output yaml</code> wpisuje właściwy digest do manifestu <em>przed</em> wysłaniem go do API.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Wstaw poniższy krok <strong>po logowaniu</strong>. Jeśli logowanie się nie powiedzie, GitHub go pominie. Porównaj <a href="https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47417134729">kroki rzeczywistego przebiegu Actions</a>.</p>
+<pre tabindex="0" aria-label="Osobny krok wdrożenia po OIDC"><code class="language-yaml" data-embedded="github-actions">- name: Wdrożenie
+  run: |
+    kubectl apply -f k8s/backend-service.yaml -f k8s/frontend-service.yaml
+    # set image --local wstawia obraz do YAML-a z repo, apply wysyła całość do klastra.
+    kubectl set image --local -f k8s/backend-deployment.yaml backend="${{ needs.backend.outputs.image }}" -o yaml | kubectl apply -f -
+    kubectl set image --local -f k8s/frontend-deployment.yaml frontend="${{ needs.frontend.outputs.image }}" -o yaml | kubectl apply -f -
+    kubectl rollout status deployment/backend --timeout=150s
+    kubectl rollout status deployment/frontend --timeout=150s</code></pre>
+<p><code>set image --local</code> wstawia obraz do manifestu, a <code>apply</code> wysyła go do API. Wersję po HTTP sprawdzisz w zadaniu 20.</p>
+<p>Prześledź graf w Actions: brak pomyślnego wyniku któregokolwiek buildu powinien uniemożliwić nowy deploy. <code>GITHUB_TOKEN</code> uprawniony do GHCR nie służy do logowania do API K3s.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z19" alt="Wyjścia obu buildów trafiają do set image, potem apply. Rollout sprawdza dostarczone wydanie."><figcaption>Schemat 19 · CI wykonuje znany deploy, bez ponownego budowania obrazów.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-deploy-log">Widok z wykonanej próby na VPS-ach pracowni.</p>
+</details></section>
+
+<section class="task" id="zadanie-20" data-task="20"><h3>Zadanie 20. Dowód po pushu</h3>
+<p>Wprowadź ostatnią małą zmianę w aplikacji i doprowadź ją do <code>main</code>. Od tego momentu nie wykonuj ręcznego <code>apply</code>. Prześledź wydanie od pushu do odpowiedzi obu komponentów na laptopie.</p>
+<p class="callout"><strong>Kryterium:</strong> pełny SHA pushu = SHA z backendu przez proxy = własny SHA frontendu = SHA zwrócony przez jego <code>/api/version</code>. Oba digesty odpowiadają wynikom tego samego runu OIDC.</p>
+<details class="solution-reveal hint"><summary>Podpowiedź</summary><p>Jeden kubectl proxy obsługuje obie usługi także po wymianie ich podów. Otwórz adres frontendu z ukośnikiem na końcu i odśwież stronę.</p></details>
+<details class="solution-reveal sol"><summary>Pokaż rozwiązanie i ilustrację</summary>
+<p>Odczytaj <code>SHA_C</code> z zatwierdzonego pushu na <code>main</code>. Zapisz link do runu i wyjścia buildów. Sprawdź obrazy obu Deploymentów jak w zadaniu 16. Użyj tego samego <code>kubectl proxy</code> co w zadaniu 10: obsługuje obie usługi.</p>
+<pre tabindex="0" aria-label="Końcowe porównanie trzech odpowiedzi HTTP na laptopie"><code class="language-bash">BASE="http://127.0.0.1:8001/api/v1/namespaces/$NS/services"
+curl "$BASE/backend:http/proxy/version"
+curl "$BASE/frontend:http/proxy/revision.txt"
+curl "$BASE/frontend:http/proxy/api/version"
+# Każdy SHA porównaj z SHA pushu w Actions.</code></pre>
+<p><strong>Alternatywa: <code>kubectl port-forward</code>.</strong> Uruchom je po wdrożeniu, żeby trafiło w nowe pody.</p>
+<pre tabindex="0" aria-label="Odbiór wydania przez port-forward"><code class="language-bash">kubectl -n "$NS" port-forward service/frontend 8080:8080
+# W drugim terminalu:
+curl http://127.0.0.1:8080/revision.txt
+curl http://127.0.0.1:8080/api/version
+# Otwórz http://127.0.0.1:8080/ w przeglądarce.</code></pre>
+<p>W przeglądarce porównaj oba SHA widoczne na stronie. Jeśli run jest zielony, ale odczyt pochodzi z innej wersji, zanotuj rozbieżność zamiast zaliczenia: sprawdź run/namespace, digest w Deploymencie i pod obsługujący tunel. Po odbiorze zakończ proxy, tunel i obserwacje przez <code>Ctrl+C</code>, wyloguj się z Headlamp. Stan aplikacji pozostaw do odbioru.</p>
+<figure class="case-figure scheme"><img src="schematy.svg#z20" alt="SHA zatwierdzonego pushu porównujemy z plikiem z obrazu frontendu i JSON z backendu, docierając dwiema drogami HTTP."><figcaption>Schemat 20 · Dowodem wydania jest treść odpowiedzi aplikacji powiązana z runem.</figcaption></figure>
+
+<p class="frame-slot" data-kadry="vps-graph">Widok z wykonanej próby na VPS-ach pracowni.</p>
+<div data-lab-extra="vps-ci-browser">
+<figure class="case-figure live-frame"><a class="screenshot-link" href="../../lectures/arc-k3s/screenshots/vps-ci-browser.png" target="_blank" rel="noopener noreferrer"><img src="../../lectures/arc-k3s/screenshots/vps-ci-browser.png" loading="lazy" alt="W stanowisku prowadzacy po prawdziwym deployu OIDC frontend i backend odpowiadają SHA 5c318ab182dc77c33acdca6318fab46a14efc36f."></a><figcaption><strong>Kadr z nowej próby · </strong>W stanowisku prowadzacy po prawdziwym deployu OIDC frontend i backend odpowiadają SHA 5c318ab182dc77c33acdca6318fab46a14efc36f.</figcaption></figure>
+</div>
+</details></section>
+</section>
+
+<section id="weryfikacja"><h2>Oddanie i kryteria</h2>
+<p>Oddaj <a href="raport.md" download>uzupełniony raport</a>, odnośnik do repozytorium aplikacji i ID runów. Przy każdym wniosku wskaż odczyt, który go uzasadnia. Czas braku odpowiedzi, kod HTTP, stan poda i status joba to różne obserwacje. Brak próbki opisz jako brak próbki.</p>
+<ul class="checklist">
+  <li><strong>CI i pula:</strong> porównanie runnerów, zgodność run ↔ pod ↔ Headlamp, dowód publikacji i anonimowego pullu obu digestów.</li>
+  <li><strong>Wdrożenie ręczne:</strong> cztery własne manifesty, trzy sondy na komponent, dobrane zasoby, backend przez proxy przed uruchomieniem frontendu i dwa SHA pod lokalnym portem.</li>
+  <li><strong>Ruch i odzyskanie:</strong> dwie porównywalne serie A → B, interpretacja kodów i gotowości oraz powrót do obu digestów A potwierdzony przez HTTP.</li>
+  <li><strong>Wydanie z CI:</strong> osobna próba odczytu, usunięty sekret, tożsamość OIDC tylko w deployu, oczekiwany zakres <code>can-i</code> i nowy SHA z obu komponentów po pushu.</li>
+</ul>
+<p>Dowody przekazuj prowadzącemu w ustalonym miejscu. Nie publikuj tokenów, kubeconfigów, prywatnych adresów, ciasteczek, prywatnych danych ani informacji o innych uczestnikach. W materiale do publikacji używaj wyłącznie przykładowego <code>s00000</code>.</p>
+</section>
+<section id="archiwum"><h2>Materiały porównawcze</h2>
+<p><a href="../../lectures/arc-k3s/index.html">Wykład ARC + K3s</a> omawia trasę od runnera do wydania. W rozwiązaniach tego labu rysunki opisane jako <em>schemat</em> ilustrują mechanizm. Dopiero osobna etykieta „Kadr z nowej próby” oznacza zaakceptowaną obserwację. Schemat i cudzy pomiar nie zastępują własnego wyniku.</p>
+<p><strong>Wcześniejszy moduł:</strong> <a href="../kubernetes/index.html">laboratorium Kubernetes</a>. Do raportu z ARC policz wiersze z własnych plików logu.</p>
+</section>
+</article></main>
+<footer class="footer"><div class="shell">Technologie DevOps · PJATK · <a href="../../index.html">Powrót do kursu</a></div></footer>
+<script src="../../assets/js/site.js"></script>
+<script src="../ci/lab.js"></script>
+<script src="kadry.js"></script>
+</body></html>

@@ -7,6 +7,7 @@ import { parse, parseFragment, serialize } from 'parse5';
 import { bundledLanguages, createHighlighter } from 'shiki';
 import { transformerColorizedBrackets } from '@shikijs/colorized-brackets';
 import { actionsExpressionGrammar, workflowHighlighting } from './workflow-highlighting.mjs';
+import { handoutLedger } from './arc-evidence/common.mjs';
 
 const execFileAsync = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -53,7 +54,7 @@ function codeBlocks(document, label) {
   const blocks = [];
   for (const pre of descendants(document).filter((node) => node.tagName === 'pre')) {
     let container = pre.parentNode;
-    while (container && !hasClass(container, 'slide') && !hasClass(container, 'ci-lab')) {
+    while (container && !hasClass(container, 'slide') && !hasClass(container, 'ci-lab') && !hasClass(container, 'k3s-lab')) {
       container = container.parentNode;
     }
     if (!container) continue;
@@ -166,7 +167,13 @@ export async function buildSite() {
     gitFiles('--deleted'),
   ]);
   const removed = new Set(deleted);
-  const sources = files.filter((file) => !removed.has(file));
+  const arc = 'lectures/arc-k3s', shots = `${arc}/screenshots/`, ledgerFile = shots + 'evidence.json';
+  const register = JSON.parse(await readFile(join(root, arc, 'evidence.json')));
+  const receipts = handoutLedger(JSON.parse(await readFile(join(root, ledgerFile))), register);
+  const selected = new Set(receipts.entries.map(e => shots + e.file));
+  const sources = files.filter(file => !removed.has(file) && (!file.startsWith(shots) ||
+    selected.has(file) || file === ledgerFile || file === shots + 'README.md' ||
+    (file === shots + 'bash-cli-sources.json' && receipts.entries.some(e => e.source?.method === 'agent-screen-capture/window'))));
   const highlighter = await createSlideHighlighter();
   try {
     // Only this generated directory is replaced; sources and student projects are untouched.
@@ -178,13 +185,15 @@ export async function buildSite() {
         throw new Error(`Refusing to publish a non-file entry: ${relative}`);
       }
       await mkdir(dirname(destination), { recursive: true });
-      if ((relative.startsWith('lectures/') || relative.startsWith('labs/ci/') || relative.startsWith('labs/kubernetes/'))
+      if (relative === ledgerFile) {
+        await writeFile(destination, JSON.stringify(receipts, null, 2) + '\n');
+      } else if ((relative.startsWith('lectures/') || relative.startsWith('labs/ci/') || relative.startsWith('labs/kubernetes/') || relative.startsWith('labs/arc-k3s/'))
           && relative.endsWith('.html')) {
         const result = await highlightSlides(await readFile(source, 'utf8'), highlighter, relative);
         await writeFile(destination, result.html);
         console.log(`${relative}: ${result.blocks} code blocks highlighted.`);
       } else {
-        if (relative.startsWith('lectures/ci/screenshots/') && relative.endsWith('.png')) {
+        if ((relative.startsWith('lectures/ci/screenshots/') || relative.startsWith(shots)) && relative.endsWith('.png')) {
           assertScreenshotContent(await readFile(source), relative);
         }
         await copyFile(source, destination);

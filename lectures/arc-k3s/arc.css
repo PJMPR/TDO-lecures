@@ -1,0 +1,112 @@
+.arc-deck .section-opening h1 { font-size: clamp(2.7rem, 5.2vw, 5.3rem); max-width: 20ch; text-transform: none; }
+.arc-deck .section-opening h2 { max-width: 27ch; }
+.arc-deck .content > p { max-width: 80ch; }
+.arc-deck .triptych { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8em; margin: 1em 0; }
+.arc-deck .triptych .panel { padding: .8em; }
+.arc-deck .metric { display: block; color: var(--cyan); font-size: 1.7em; }
+.arc-deck .diagram { display: grid; grid-template-columns: 1fr auto 1.4fr auto 1fr; align-items: center; gap: .65em; margin: 1.2em 0; text-align: center; }
+.arc-deck .diagram .machine { padding: .55em .75em; margin: .4em 0; background: var(--panel); border: 1px solid var(--line); }
+.arc-deck .diagram small { display: block; color: var(--muted); }
+.arc-deck .diagram .arrow { color: var(--orange); font-size: .85em; }
+.arc-deck .question { border-left: 3px solid var(--orange); padding: .15em 0 .15em .7em; color: var(--text); }
+.arc-deck .frame-body { display: grid; align-content: center; justify-items: start; gap: .65em; padding: clamp(1rem, 3vw, 3rem); border: 1px dashed var(--line); background: var(--panel); }
+.arc-deck .frame-body > strong { max-width: 55ch; font-size: 1.15em; }
+.arc-deck .frame-body > small { color: var(--muted); }
+.arc-deck .screenshot figcaption { align-items: baseline; }
+.arc-deck [data-frame-label] { color: var(--orange); }
+.arc-deck [data-state="live"] [data-frame-label] { color: var(--cyan); }
+.release-list { font-size: .88em; margin: .45em 0 0; }
+.release-list dt { font-weight: 700; }
+.release-list dd { margin: 0 0 .5em; overflow-wrap: anywhere; }
+.arc-deck .comparison { width: 100%; }
+.arc-deck .slide pre { min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.arc-deck .content, .arc-deck .screenshot figcaption > * { min-width: 0; }
+.arc-deck .phone-reading { display: none; }
+.arc-deck .story-columns h3, .arc-deck .match-diagram h3 { color: var(--cyan); }
+.arc-deck h1.story-title { font-size:clamp(2.4rem,4.4vw,4.2rem);text-transform:none; }
+.arc-deck .story-columns { align-items: start; }
+.arc-deck .story-table { border-collapse: collapse; }
+.arc-deck .story-table :is(td,th) { text-align: left; border-bottom: 1px solid var(--line); }
+.arc-deck .story-flow { display:flex; flex-wrap:wrap; align-items:stretch; padding:0; gap:.65em; max-width:none; list-style:none; }
+.arc-deck .story-flow li { flex:1 1 11ch; padding:.65em .8em; margin:0; border-top:3px solid var(--cyan); background:var(--panel); }
+.arc-deck .story-flow li + li::before { content:'→ '; color:var(--orange); }
+.arc-deck .match-diagram { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:1em; }
+.arc-deck .match-arrow { color:var(--orange); font-size:2em; }
+.arc-deck .match-diagram > div:first-child .line:nth-child(2), .arc-deck .match-diagram > div:last-child .line:nth-child(3), .arc-deck .diff-apps .line:nth-child(1), .arc-deck .diff-apps .line:nth-child(3), .arc-deck .diff-apps .line:nth-child(5), .arc-deck .diff-apps .line:nth-child(6), .arc-deck .diff-apps .line:nth-child(8) { background:#593233; box-shadow:inset 3px 0 #ff6a70; }
+.arc-deck .photo-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em; min-height:0; min-width:0; }
+.arc-deck .photo-pair figure { grid-template-rows:minmax(0,1fr) auto; }
+.arc-deck .photo-pair figcaption { display:grid; justify-content:stretch; gap:.16em; }
+.arc-deck .photo-pair figcaption a { justify-self:start; }
+@media(max-width:760px){
+  .arc-deck .photo-pair, .arc-deck .match-diagram {grid-template-columns:1fr;}
+  .arc-deck .match-arrow { transform:rotate(90deg); justify-self:center; font-size:1.4em; }
+  .arc-deck .photo-pair figure {grid-template-rows:auto auto;}
+  .arc-deck .story-flow {display:grid;}
+  .arc-deck .story-columns .story-flow {margin-top:.45em;gap:.24em;}
+  .arc-deck .story-columns .story-flow li {padding:.37em .6em;}
+  .arc-deck .story-flow li + li::before {content:'↓ ';}
+}
+.arc-deck .compact-code { font-size: clamp(.85rem, 1.18vw, 1.1rem); line-height: 1.28; }
+.arc-deck .frame-with-command .content { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.arc-deck .frame-with-command .content > :last-child { margin: 0; max-width: none; }
+.arc-deck .frame-with-command pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.arc-deck .frame-command { min-width: 0; }
+.arc-deck .frame-command .source-links { margin: .35em 0 0; }
+.arc-deck .terminal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .38em 1em; }
+.arc-deck .terminal-grid h3 { margin: 0 0 .12em; color: var(--cyan); font-size: clamp(.85rem, 1.22vw, 1.125rem); }
+.arc-deck .terminal-grid pre { padding: .3em .65em; font-size: clamp(.85rem, 1.17vw, 1.1rem); line-height: 1.25; }
+.arc-notes .toc { align-self: start; }
+.arc-notes .doc pre { overflow: auto; }
+.arc-notes .limit { border-left: 3px solid var(--orange); padding-left: .8em; }
+.arc-notes .back { font-size: .85em; }
+@media screen {
+  /* The slide owns only the space BETWEEN the controls, even when either bar wraps. */
+  body.arc-deck { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; height: 100dvh; }
+  .arc-deck .lecture-nav, .arc-deck .hud { position: relative; inset: auto; }
+  .arc-deck .deck { min-width: 0; min-height: 0; }
+  .arc-deck .slide { padding: clamp(10px, 1.8vh, 20px) clamp(18px, 4vw, 72px); }
+  .arc-deck .hud .presentation-picker > nav { max-height: calc(100dvh - 6rem); overflow-y: auto; }
+}
+@media screen and (min-width: 960px) and (max-height: 675px) {
+  .arc-deck .two > pre { padding-block: .6em; line-height: 1.2; }
+  /* On small projectors give the evidence and four terminals their own columns. */
+  .arc-deck .demo-terminals .content { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.18fr) minmax(0, 1fr); column-gap: 1.1em; }
+  .arc-deck .demo-terminals :is(.kicker, h2) { grid-column: 1 / -1; }
+  .arc-deck .demo-terminals .frame-command { align-self: center; }
+  .arc-deck .demo-terminals .terminal-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) {
+  .arc-deck { font-size: 1.05rem; line-height: 1.38; }
+  .arc-deck .two { gap: .75em; }
+  .arc-deck .panel { padding: .7em .8em; }
+  .arc-deck .slide p { margin-top: .55em; }
+  .arc-deck .slide pre { padding: .65em .7em; line-height: 1.3; }
+  .arc-deck .triptych, .arc-deck .diagram { grid-template-columns: 1fr; }
+  .arc-deck .diagram { gap: .2em; text-align: left; }
+  .arc-deck .frame-body { min-height: 12em; }
+  .arc-deck .frame-with-command .content { height: auto; grid-template-rows: auto auto auto auto; }
+  .arc-deck .screenshot figcaption { display: grid; gap: .3em; }
+  .arc-deck .terminal-grid { grid-template-columns: 1fr; gap: .45em; }
+  .arc-deck .terminal-grid pre { padding: .25em .55em; }
+  .arc-deck .flow-line { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: .1em; }
+  .arc-deck .flow-line .arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
+  .arc-deck .node-reading .phone-reading { display: block; }
+  .arc-deck .phone-reading table { width: 100%; border-collapse: collapse; font-size: 1rem; text-align: left; }
+  .arc-deck .phone-reading th, .arc-deck .phone-reading td { padding: .18em .35em; border-bottom: 1px solid var(--line); }
+  .arc-deck .phone-reading caption { text-align: left; margin-bottom: .35em; color: var(--muted); }
+}
+@media screen and (max-width: 760px), screen and (max-height: 540px) {
+  /* A phone in landscape must not squeeze a real screenshot to a zero-height grid track. */
+  .arc-deck .screenshot-slide .content { height: auto; grid-template-rows: none; grid-auto-rows: auto; gap: .55em; }
+  .arc-deck .screenshot { grid-template-rows: auto auto; gap: .45em; }
+  .arc-deck .screenshot-link { display: block; }
+  .arc-deck .screenshot img { width: 100%; height: auto; max-height: none; }
+  .arc-deck .slide { padding-inline: clamp(14px, 3.5vw, 32px); }
+}
+@media print {
+  .arc-deck .frame-with-command .content { height: auto; grid-template-rows: auto auto auto auto; }
+  .arc-notes .site-header, .arc-notes .toc, .arc-notes .footer { display: none; }
+  .arc-notes .shell, .arc-notes .doc-layout { display: block; width: auto; }
+  .arc-notes, .arc-notes .doc, .arc-notes .doc :is(pre, code, p, a, strong, h1, h2, h3) { background: white; color: black; }
+  .arc-notes pre { white-space: pre-wrap; }
+}

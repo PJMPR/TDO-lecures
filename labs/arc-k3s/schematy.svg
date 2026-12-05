@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="112" viewBox="0 0 720 112">
+  <title>Schematy do dwudziestu zadań ARC + K3s</title>
+  <desc>Rysunki poglądowe, bez danych pomiarowych. Każdy nazwany widok objaśnia jedno zadanie.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; text-anchor: middle; fill: #ecf8ff; }
+    .name { font-size: 19px; font-weight: 650; } .sub { font-size: 16px; fill: #b6cedb; }
+    .box { fill: #101c27; stroke: #476072; stroke-width: 1.5; }
+    .line { fill: none; stroke: #58e6ff; stroke-width: 2; }
+    .band-a { fill: #144655; stroke: #58e6ff; } .band-b { fill: #513820; stroke: #ff9b3f; }
+  </style>
+  <defs>
+    <path id="arrow" d="M0 0h26m-7-6 7 6-7 6" class="line"/>
+    <g id="flow">
+      <rect width="720" height="112" fill="#0b121a"/>
+      <g class="box"><rect x="10" y="15" width="207" height="82" rx="6"/><rect x="257" y="15" width="206" height="82" rx="6"/><rect x="503" y="15" width="207" height="82" rx="6"/></g>
+      <use xlink:href="#arrow" x="223" y="56"/><use xlink:href="#arrow" x="470" y="56"/>
+    </g>
+    <g id="fork">
+      <rect width="720" height="112" fill="#0b121a"/>
+      <g class="box"><rect x="10" y="17" width="227" height="78" rx="6"/><rect x="319" y="6" width="391" height="44" rx="5"/><rect x="319" y="62" width="391" height="44" rx="5"/></g>
+      <path d="M237 56h32V28h16m-16 28v28h16" class="line"/><use xlink:href="#arrow" x="285" y="28"/><use xlink:href="#arrow" x="285" y="84"/>
+    </g>
+    <g id="time">
+      <rect width="720" height="112" fill="#0b121a"/>
+      <text class="sub" x="62" y="33">wersja A</text><text class="sub" x="62" y="71">wersja B</text>
+      <path d="M115 94h582m-8-5 8 5-8 5" class="line"/>
+    </g>
+  </defs>
+  <view id="z01" viewBox="0 0 720 112"/><view id="z02" viewBox="0 112 720 112"/>
+  <view id="z03" viewBox="0 224 720 112"/><view id="z04" viewBox="0 336 720 112"/>
+  <view id="z05" viewBox="0 448 720 112"/><view id="z06" viewBox="0 560 720 112"/>
+  <view id="z07" viewBox="0 672 720 112"/><view id="z08" viewBox="0 784 720 112"/>
+  <view id="z09" viewBox="0 896 720 112"/><view id="z10" viewBox="0 1008 720 112"/>
+  <view id="z11" viewBox="0 1120 720 112"/><view id="z12" viewBox="0 1232 720 112"/>
+  <view id="z13" viewBox="0 1344 720 112"/><view id="z14" viewBox="0 1456 720 112"/>
+  <view id="z15" viewBox="0 1568 720 112"/><view id="z16" viewBox="0 1680 720 112"/>
+  <view id="z17" viewBox="0 1792 720 112"/><view id="z18" viewBox="0 1904 720 112"/>
+  <view id="z19" viewBox="0 2016 720 112"/><view id="z20" viewBox="0 2128 720 112"/>
+
+  <g><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">Jeden commit</text><text class="sub" x="124" y="74">GITHUB_SHA</text>
+    <text class="name" x="515" y="35">frontend → revision.txt</text><text class="name" x="515" y="91">backend → REVISION</text>
+  </g>
+  <g transform="translate(0 112)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">runs-on</tspan><tspan x="360">Pula tdo-arc</tspan><tspan x="606">RUNNER_NAME</tspan></text>
+    <text class="sub" y="74"><tspan x="113">wybór w workflow</tspan><tspan x="360">przydział zadania</tspan><tspan x="606">konkretny wykonawca</tspan></text>
+  </g>
+  <g transform="translate(0 224)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Job budujący</tspan><tspan x="360">Push do GHCR</tspan><tspan x="606">image@sha256</tspan></text>
+    <text class="sub" y="74"><tspan x="113">GITHUB_TOKEN</tspan><tspan x="360">packages: write</tspan><tspan x="606">wyjście joba</tspan></text>
+  </g>
+  <g transform="translate(0 336)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Klient bez konta</tspan><tspan x="360">Publiczny pakiet</tspan><tspan x="606">Lokalna kopia</tspan></text>
+    <text class="sub" y="74"><tspan x="113">--src-no-creds</tspan><tspan x="360">pull po digescie</tspan><tspan x="606">manifest i warstwy</tspan></text>
+  </g>
+  <g transform="translate(0 448)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">arc-runners</text><text class="sub" x="124" y="74">wydzielona pula</text>
+    <text class="name" x="515" y="35">CLI → get pods --output wide --watch</text><text class="name" x="515" y="91">Headlamp → Workloads → Pods</text>
+  </g>
+  <g transform="translate(0 560)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Run i podejście</tspan><tspan x="360">Job „observe”</tspan><tspan x="606">Pod w CLI</tspan></text>
+    <text class="sub" y="74"><tspan x="113">GitHub Actions</tspan><tspan x="360">RUNNER_NAME</tspan><tspan x="606">szukaj POD_NAME</tspan></text>
+  </g>
+  <g transform="translate(0 672)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">Jeden pod</text><text class="sub" x="124" y="74">ten sam namespace</text>
+    <text class="name" x="515" y="35">Conditions → gotowość, stan</text><text class="name" x="515" y="91">Metrics API → CPU, Memory</text>
+  </g>
+  <g transform="translate(0 784)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Pod runnera</tspan><tspan x="360">Koniec joba</tspan><tspan x="606">Brak tego poda</tspan></text>
+    <text class="sub" y="74"><tspan x="113">obserwuj nazwę</tspan><tspan x="360">wynik w Actions</tspan><tspan x="606">węzeł pozostaje</tspan></text>
+  </g>
+  <g transform="translate(0 896)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">startupProbe</text><text class="sub" x="124" y="74">pierwszy sukces</text>
+    <text class="name" x="515" y="35">readinessProbe → gotowość</text><text class="name" x="515" y="91">livenessProbe → żywotność</text>
+  </g>
+  <g transform="translate(0 1008)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Laptop</tspan><tspan x="360">API K3s</tspan><tspan x="606">Backend</tspan></text>
+    <text class="sub" y="74"><tspan x="113">kubectl proxy</tspan><tspan x="360">services/proxy</tspan><tspan x="606">HTTP /version</tspan></text>
+  </g>
+  <g transform="translate(0 1120)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">kubectl proxy</text><text class="sub" x="124" y="74">localhost:8001</text>
+    <text class="name" x="515" y="35">/revision.txt → SHA frontendu</text><text class="name" x="515" y="91">/api/version → SHA backendu</text>
+  </g>
+  <g transform="translate(0 1232)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">Ten sam UID</text><text class="sub" x="124" y="74">dwie oddzielne próby</text>
+    <text class="name" x="515" y="35">readiness: bez nowego ruchu</text><text class="name" x="515" y="91">liveness: restart kontenera</text>
+  </g>
+  <g transform="translate(0 1344)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">Dwa wydania</text><text class="sub" x="124" y="74">ten sam próbnik HTTP</text>
+    <text class="name" x="515" y="35">A: para digestów do przywrócenia</text><text class="name" x="515" y="91">B: para z drugiego commita</text>
+  </g>
+  <g transform="translate(0 1456)"><use xlink:href="#time"/>
+    <rect class="band-a" x="115" y="10" width="340" height="34" rx="4"/><rect class="band-b" x="330" y="48" width="368" height="34" rx="4"/>
+    <text class="name" x="285" y="34">stary gotowy</text><text class="name" x="514" y="72">nowy gotowy</text>
+    <path d="M330 7v80m125-80v80" stroke="#b6cedb" stroke-dasharray="3 4" fill="none"/>
+  </g>
+  <g transform="translate(0 1568)"><use xlink:href="#time"/>
+    <rect class="band-a" x="115" y="10" width="189" height="34" rx="4"/><rect class="band-b" x="470" y="48" width="228" height="34" rx="4"/>
+    <text class="name" x="209" y="34">stary gotowy</text><text class="sub" x="385" y="53">bez endpointu</text><text class="name" x="584" y="72">nowy gotowy</text>
+    <path d="M304 7v80m166-80v80" stroke="#b6cedb" stroke-dasharray="3 4" fill="none"/>
+  </g>
+  <g transform="translate(0 1680)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Zapisana para A</tspan><tspan x="360">Dwa rollouty</tspan><tspan x="606">Powrót SHA A</tspan></text>
+    <text class="sub" y="74"><tspan x="113">bez nowego buildu</tspan><tspan x="360">backend i frontend</tspan><tspan x="606">sprawdź oba HTTP</tspan></text>
+  </g>
+  <g transform="translate(0 1792)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Sekret repo</tspan><tspan x="360">Czytelnik API</tspan><tspan x="606">Lista podów</tspan></text>
+    <text class="sub" y="74"><tspan x="113">K3S_READ_TOKEN</tspan><tspan x="360">własny namespace</tspan><tspan x="606">czasownik: list</tspan></text>
+  </g>
+  <g transform="translate(0 1904)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Job deploy</tspan><tspan x="360">API sprawdza JWT</tspan><tspan x="606">RBAC stanowiska</tspan></text>
+    <text class="sub" y="74"><tspan x="113">id-token: write</tspan><tspan x="360">aud: tdo-k3s</tspan><tspan x="606">auth can-i</tspan></text>
+  </g>
+  <g transform="translate(0 2016)"><use xlink:href="#flow"/>
+    <text class="name" y="49"><tspan x="113">Dwa wyjścia</tspan><tspan x="360">set image → apply</tspan><tspan x="606">Stan i HTTP</tspan></text>
+    <text class="sub" y="74"><tspan x="113">needs.*.outputs.image</tspan><tspan x="360">obrazy po digestach</tspan><tspan x="606">zgodność z SHA</tspan></text>
+  </g>
+  <g transform="translate(0 2128)"><use xlink:href="#fork"/>
+    <text class="name" x="124" y="49">SHA pushu</text><text class="sub" x="124" y="74">oczekiwana wersja</text>
+    <text class="name" x="515" y="35">proxy → /version</text><text class="name" x="515" y="91">tunel → /revision.txt i /api/version</text>
+  </g>
+</svg>

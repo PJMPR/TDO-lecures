@@ -1,0 +1,7 @@
+deployment	backend
+rollout.status	deployment "backend" successfully rolled out
+pod.alias	p1
+pod.Ready	true
+endpoint.ready	true
+spec.digest	sha256:676a0ffcb49d611ed7aa77c0d232abe295c251348229acb5df8e0f90c9ee6a85
+cri.digest	sha256:676a0ffcb49d611ed7aa77c0d232abe295c251348229acb5df8e0f90c9ee6a85

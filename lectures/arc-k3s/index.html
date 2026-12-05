@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Od trzech runnerów systemd do wdrożenia dwóch publicznych obrazów na K3s. Jak sprawdzić, kto wykonał zadanie i jaki commit naprawdę odpowiada na HTTP?">
+  <title>Od trzech runnerów do aplikacji na K3s · Technologie DevOps</title>
+  <link rel="stylesheet" href="../docker/slides.css">
+  <link rel="stylesheet" href="../../assets/css/presentations.css">
+  <link rel="stylesheet" href="../../assets/css/code-highlighting.css">
+  <link rel="stylesheet" href="../ci/slides.css">
+  <link rel="stylesheet" href="arc.css">
+  <noscript><style>html,body.arc-deck{display:block;height:auto;overflow:auto}.arc-deck .deck{height:auto}.arc-deck .slide{display:block;height:auto;min-height:100vh}.arc-deck .hud,.arc-deck .lecture-nav{display:none}</style></noscript>
+</head>
+<body class="ci-deck arc-deck">
+<nav class="lecture-nav" aria-label="Nawigacja po wykładzie"><details class="presentation-picker section-picker"><summary><span data-current-section>01 · Runnery systemd</span></summary><nav aria-label="Sekcje wykładu"><a href="#1" data-section-link="systemd">01 · Runnery systemd</a>
+<a href="#11" data-section-link="k3s">02 · Kubernetes i K3s</a>
+<a href="#19" data-section-link="arc">03 · Cykl życia runnera ARC</a>
+<a href="#31" data-section-link="obrazy">04 · Repozytorium i obrazy</a>
+<a href="#39" data-section-link="manifesty">05 · Deployment i Service</a>
+<a href="#46" data-section-link="manual">06 · Ręczne wdrożenie i HTTP</a>
+<a href="#51" data-section-link="wydania">07 · Zmiana wersji pod ruchem</a>
+<a href="#62" data-section-link="ci">08 · Dostęp CI do klastra</a></nav></details><span data-section-position class="section-position" aria-live="polite"></span><div class="section-jumps"><a data-section-prev aria-disabled="true">← Sekcja</a><a data-section-next>Sekcja →</a></div></nav>
+<main class="deck" aria-label="Ansible, K3s, ARC i wdrożenie aplikacji">
+<section class="slide" id="1" data-section="systemd" data-section-start data-section-title="Runnery systemd" data-title="Od runnera do wydania aplikacji"><div class="content"><div class="kicker">Technologie DevOps · pokaz na trzech VPS-ach</div><h1 class="story-title">Od runnera do wydania aplikacji</h1><p class="lead">Najpierw Ansible rejestruje trzy maszyny w GitHub Actions. Potem runnerem staje się pod tworzony na czas jednego zadania.</p><ol class="story-flow"><li>Ansible i systemd</li><li>K3s i ARC</li><li>Dwa obrazy GHCR</li><li>Ręczny deploy</li><li>GitHub OIDC</li></ol></div></section>
+<section class="slide" id="2" data-section="systemd" data-title="Trzy VPS-y: devops3, devops4 i devops5"><div class="content"><div class="kicker">Sprzęt pracowni</div><h2>Trzy VPS-y: devops3, devops4 i devops5</h2><div class="two story-columns"><div><h3>Każda maszyna</h3><p>Ubuntu 26.04.1 LTS, x86_64. Po 4 vCPU i około 7,25 GiB RAM.</p></div><div><h3>Dwie role tej samej floty</h3><p>Na początku: trzy stałe runnery. W części Kubernetes: jeden serwer K3s oraz dwa węzły robocze.</p></div></div></div></section>
+<section class="slide" id="3" data-section="systemd" data-title="Połącz VPN już teraz"><div class="content"><div class="kicker">Przed ćwiczeniami</div><h2>Połącz VPN już teraz</h2><p>Klaster jest dostępny tylko z sieci uczelni. Ustaw VPN w trakcie wykładu, żeby nie tracić czasu na laboratorium.</p><table class="comparison story-table"><thead><tr><th></th><th>Wartość</th></tr></thead><tbody><tr><th>Instrukcja BSS (macOS)</th><td><a href="https://bss.pja.edu.pl/docs/students/macos/vpnmac/">bss.pja.edu.pl/docs/students/macos/vpnmac</a></td></tr><tr><th>Linux</th><td><a href="https://bss.pja.edu.pl/docs/students/linux/vpnlinux/">bss.pja.edu.pl/docs/students/linux/vpnlinux</a></td></tr><tr><th>Serwer</th><td><code>vpn.pjwstk.edu.pl</code></td></tr><tr><th>Konto</th><td>numer indeksu <code>sXXXXX</code> (szczegóły dla systemu w instrukcji)</td></tr><tr><th>Shared secret (L2TP)</th><td>podany w instrukcji BSS</td></tr></tbody></table><p>Windows: instrukcja w tym samym serwisie BSS (SSTP).</p></div></section>
+<section class="slide" id="4" data-section="systemd" data-title="Kontroler łączy się z flotą przez SSH"><div class="content"><div class="kicker">Ansible · inventory</div><h2>Kontroler łączy się z flotą przez SSH</h2><ol class="story-flow"><li>Kontroler Ansible</li><li>SSH → devops3 / 4 / 5</li><li>Usługa runnera na każdym VPS-ie</li><li>Wychodzące HTTPS → GitHub Actions</li></ol><p>W inventory te same hosty nazywają się <code>runner-01</code>, <code>runner-02</code>, <code>runner-03</code>. Tych nazw będziemy szukać w GitHubie.</p></div></section>
+<section class="slide" id="5" data-section="systemd" data-title="Jeden playbook, po jednym runnerze na host"><div class="content"><div class="kicker">playbooks/site.yml · fragment</div><h2>Jeden playbook, po jednym runnerze na host</h2><div class="two story-columns"><div><h3>Które hosty? W jakiej kolejności?</h3><pre class="compact-code"><code class="language-yaml">- name: Provision three persistent GitHub Actions runners
+  hosts: github_runners
+  become: true
+  serial: 1
+  any_errors_fatal: true</code></pre></div><div><h3>Dwie role z tego samego playbooka</h3><pre class="compact-code"><code class="language-yaml">roles:
+  - role: common
+    tags: common
+  - role: github_runner
+    tags: runner</code></pre><p><code>common</code> przygotowuje Ubuntu. <code>github_runner</code> instaluje pliki, rejestruje maszynę i uruchamia usługę.</p></div></div></div></section>
+<section class="slide" id="6" data-section="systemd" data-title="Nazwa z inventory trafia do GitHuba"><div class="content"><div class="kicker">roles/github_runner/tasks/register.yml · fragment argv</div><h2>Nazwa z inventory trafia do GitHuba</h2><pre class="compact-code"><code class="language-yaml">- ./config.sh
+- --unattended
+- --url
+- &quot;https://github.com/{{ github_runner_organization }}&quot;
+- --runnergroup
+- &quot;{{ github_runner_group }}&quot;
+- --name
+- &quot;{{ inventory_hostname }}&quot;
+- --labels
+- &quot;{{ (github_runner_labels + [inventory_hostname]) | unique | join(&#x27;,&#x27;) }}&quot;</code></pre><p>Na pierwszym VPS-ie <code>--name</code> dostaje <code>runner-01</code>. Token rejestracji pochodzi ze środowiska zadania z <code>no_log: true</code>.</p></div></section>
+<section class="slide" id="7" data-section="systemd" data-title="Co zmieniło się na każdym z trzech hostów?"><div class="content"><div class="kicker">roles/github_runner/tasks/service.yml · fragment</div><h2>Co zmieniło się na każdym z trzech hostów?</h2><div class="two story-columns"><div><h3>Plik jednostki</h3><pre class="compact-code"><code class="language-yaml">ansible.builtin.template:
+  src: runner.service.j2
+  dest: &quot;/etc/systemd/system/{{ github_runner_service_name }}&quot;
+  owner: root
+  mode: &quot;0644&quot;</code></pre></div><div><h3>Usługa działa również po restarcie</h3><pre class="compact-code"><code class="language-yaml">ansible.builtin.systemd_service:
+  name: &quot;{{ github_runner_service_name }}&quot;
+  enabled: true
+  state: started</code></pre></div></div><p>W tej instalacji: <code>changed=13</code> na każdym hoście. Pojawiły się m.in. konto systemowe, katalog runnera, rejestracja i jednostka systemd.</p></div></section>
+<section class="slide screenshot-slide" id="8" data-section="systemd" data-title="Trzy nazwy w grupie tdo-ansible-runners"><div class="content"><div class="kicker">GitHub · Settings → Actions → Runner groups</div><h2>Trzy nazwy w grupie tdo-ansible-runners</h2><figure class="screenshot" data-screenshot="vps-systemd-idle"><div class="frame-body"><strong>Wiersze runner-01, runner-02 i runner-03 to trzy rejestracje utworzone przez playbook. Nazwy odpowiadają inventory.</strong></div><figcaption><b data-frame-label>GitHub · grupa runnerów</b><span data-frame-note>Wiersze runner-01, runner-02 i runner-03 to trzy rejestracje utworzone przez playbook. Nazwy odpowiadają inventory.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="9" data-section="systemd" data-title="Ten job wykonał runner-01"><div class="content"><div class="kicker">GitHub Actions · Set up job</div><h2>Ten job wykonał runner-01</h2><figure class="screenshot" data-screenshot="vps-systemd-job"><div class="frame-body"><strong>Run 47416484016: w kroku Set up job GitHub podał Runner name: runner-01. To ta sama nazwa, którą Ansible przekazał do config.sh.</strong></div><figcaption><b data-frame-label>GitHub · log zadania</b><span data-frame-note>Run 47416484016: w kroku Set up job GitHub podał Runner name: runner-01. To ta sama nazwa, którą Ansible przekazał do config.sh.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="10" data-section="systemd" data-title="Zatrzymane usługi są widoczne jako Offline"><div class="content"><div class="kicker">GitHub · przed wyrejestrowaniem</div><h2>Zatrzymane usługi są widoczne jako Offline</h2><figure class="screenshot" data-screenshot="vps-systemd-offline"><div class="frame-body"><strong>Po zatrzymaniu usług wszystkie trzy wpisy miały stan Offline. Następnie remove.yml wyrejestrował runnery; grupa została pusta.</strong></div><figcaption><b data-frame-label>GitHub · grupa runnerów</b><span data-frame-note>Po zatrzymaniu usług wszystkie trzy wpisy miały stan Offline. Następnie remove.yml wyrejestrował runnery; grupa została pusta.</span></figcaption></figure></div></section>
+<section class="slide" id="11" data-section="k3s" data-section-start data-section-title="Kubernetes i K3s" data-title="Klaster, węzeł i pod"><div class="content"><div class="kicker">Kubernetes od podstaw</div><h2>Klaster, węzeł i pod</h2><p class="lead">Kubernetes uruchamia aplikacje z kontenerów i pilnuje stanu zapisanego w swoim API. K3s to dystrybucja Kubernetes, której używamy na zajęciach.</p><div class="two story-columns"><div><h3>Node · węzeł</h3><p>Maszyna, na której kubelet uruchamia pody. W naszej pracowni każdy node jest osobnym VPS-em.</p></div><div><h3>Pod</h3><p>Jeden lub kilka kontenerów uruchamianych razem na jednym węźle. Mają wspólną sieć. Pod aplikacji może zostać zastąpiony innym podem.</p></div></div></div></section>
+<section class="slide" id="12" data-section="k3s" data-title="Słowniczek przed instalacją"><div class="content"><div class="kicker">Pojęcia z następnych slajdów</div><h2>Słowniczek przed instalacją</h2><table class="comparison story-table"><thead><tr><th>Pojęcie</th><th>Co znaczy</th></tr></thead><tbody><tr><th>control plane</th><td>węzeł z API i bazą stanu klastra; tu devops3</td></tr><tr><th>agent / worker</th><td>węzeł, na którym działają aplikacje; devops4 i devops5</td></tr><tr><th>taint</th><td>oznaczenie węzła „nie planuj tu podów”, chyba że pod to toleruje</td></tr><tr><th>SQLite i kworum</th><td>jedna baza na jednym serwerze; workery nie są jej kopią, więc awaria serwera zatrzymuje API</td></tr></tbody></table></div></section>
+<section class="slide" id="13" data-section="k3s" data-title="Deployment utrzymuje repliki, Service kieruje ruch"><div class="content"><div class="kicker">Podstawowe obiekty</div><h2>Deployment utrzymuje repliki, Service kieruje ruch</h2><ol class="story-flow"><li>Deployment: replicas = 2</li><li>ReplicaSet utrzymuje dwa pody</li><li>Pody mają etykietę app: backend</li></ol><p>Service wybiera gotowe pody po etykiecie. Ma stałą nazwę i port, chociaż nazwy i adresy podów się zmieniają.</p><p><code>namespace</code> grupuje obiekty stanowiska. Uprawnienia do nich wynikają z RBAC.</p></div></section>
+<section class="slide" id="14" data-section="k3s" data-title="Ansible wybiera control plane i dwa workery"><div class="content"><div class="kicker">playbooks/classroom-arc.yml · fragmenty</div><h2>Ansible wybiera control plane i dwa workery</h2><div class="two story-columns"><div><h3>Inventory · grupy pod k3s_nodes.children</h3><pre class="compact-code"><code class="language-yaml">k3s_server:
+  hosts:
+    server: {}
+k3s_workers:
+  hosts:
+    worker-a: {}
+    worker-b: {}</code></pre><p>Pominięto prywatne zmienne hostów. Aliasy wskazują devops3, devops4 i devops5.</p></div><div><h3>Kolejne playe</h3><pre class="compact-code"><code class="language-yaml">- name: Start K3s with the structured JWT authenticator and reserved control-plane resources
+  hosts: k3s_server
+  roles: [server]
+
+- name: Join the two private workers
+  hosts: k3s_workers
+  roles: [agent]</code></pre></div></div><p>Serwer z SQLite uruchamia API przed dołączeniem agentów. Dwa workery nie tworzą kworum bazy danych.</p></div></section>
+<section class="slide" id="15" data-section="k3s" data-title="Ile zasobów control plane może przydzielić podom?"><div class="content"><div class="kicker">roles/node/templates/config.yaml.j2 · tylko server</div><h2>Ile zasobów control plane może przydzielić podom?</h2><pre class="compact-code"><code class="language-yaml">kubelet-arg:
+  - kube-reserved=cpu=2,memory=2Gi
+  - system-reserved=cpu=500m,memory=512Mi
+node-taint:
+  - &#x27;node-role.kubernetes.io/control-plane=true:NoSchedule&#x27;
+  - &#x27;lab.tdo/reserved=k3s:NoSchedule&#x27; </code></pre><p>Z 4 vCPU kubelet odejmuje 2 dla Kubernetes i 0,5 dla systemu: w <code>Allocatable</code> zostaje 1,5 CPU. Tainty osobno ograniczają, które pody mogą tu trafić.</p></div></section>
+<section class="slide screenshot-slide" id="16" data-section="k3s" data-title="Trzy gotowe węzły i 1500m na devops3"><div class="content"><div class="kicker">Po wykonaniu playbooka K3s</div><h2>Trzy gotowe węzły i 1500m na devops3</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-k3s-nodes"><div class="frame-body"><strong>devops3 ma rolę control-plane. Wszystkie trzy węzły mają STATUS Ready.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>devops3 ma rolę control-plane. Wszystkie trzy węzły mają STATUS Ready.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-k3s-resources"><div class="frame-body"><strong>API pokazuje dla devops3: 4 CPU pojemności, 1500m CPU i 4608Mi pamięci dostępnych do przydzielania podom.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>API pokazuje dla devops3: 4 CPU pojemności, 1500m CPU i 4608Mi pamięci dostępnych do przydzielania podom.</span></figcaption></figure></div></div></section>
+<section class="slide screenshot-slide frame-with-command" id="17" data-section="k3s" data-title="Headlamp: klaster w przeglądarce"><div class="content"><div class="kicker">Interfejs webowy do Kubernetes</div><h2>Headlamp: klaster w przeglądarce</h2><p>Pokazuje te same obiekty co <code>kubectl</code>: pody, Deploymenty, logi, zużycie zasobów. Widzisz tyle, na ile pozwala Twój token.</p><figure class="screenshot" data-screenshot="vps-headlamp-filter"><div class="frame-body"><strong>Lista podów w namespace prowadzacy; filtr Namespaces jest nad listą.</strong></div><figcaption><b data-frame-label>Headlamp · filtr namespace</b><span data-frame-note>Lista podów w namespace prowadzacy; filtr Namespaces jest nad listą.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="18" data-section="k3s" data-title="CPU i pamięć widać osobno dla każdego poda"><div class="content"><div class="kicker">Headlamp · Workloads → Pods</div><h2>CPU i pamięć widać osobno dla każdego poda</h2><figure class="screenshot" data-screenshot="vps-headlamp-metrics"><div class="frame-body"><strong>Kolumny CPU i Memory dotyczą konkretnego wiersza. Ready i Status opisują stan poda, a nie zużycie jego zasobów.</strong></div><figcaption><b data-frame-label>Headlamp · pody</b><span data-frame-note>Kolumny CPU i Memory dotyczą konkretnego wiersza. Ready i Status opisują stan poda, a nie zużycie jego zasobów.</span></figcaption></figure></div></section>
+<section class="slide" id="19" data-section="arc" data-section-start data-section-title="Cykl życia runnera ARC" data-title="Czym jest Actions Runner Controller?"><div class="content"><div class="kicker">ARC · runnery jako pody</div><h2>Czym jest Actions Runner Controller?</h2><p><b>ARC</b> to oficjalny kontroler GitHuba dla Kubernetes. Zamiast stałych runnerów tworzy <b>nowy pod na każdy job</b> i usuwa go po zakończeniu.</p><ol class="story-flow"><li>listener pyta GitHuba o zadania</li><li>przychodzi job z <code>runs-on: tdo-arc</code></li><li>kontroler tworzy pod z runnerem</li><li>job się kończy, pod znika</li></ol><p class="source-links"><a href="https://docs.github.com/en/actions/concepts/runners/actions-runner-controller">Dokumentacja GitHub: Actions Runner Controller</a></p></div></section>
+<section class="slide" id="20" data-section="arc" data-title="Systemd a Actions Runner Controller"><div class="content"><div class="kicker">Od stałego procesu do poda</div><h2>Systemd a Actions Runner Controller</h2><table class="comparison story-table"><thead><tr><th></th><th>Runner jako usługa systemd</th><th>Pula ARC w Kubernetes</th></tr></thead><tbody><tr><th>Po jobie</th><td>Ten sam proces i dysk; katalog roboczy może pozostać.</td><td>Pod i jego tymczasowy workspace znikają. Następny job dostaje czysty pod.</td></tr><tr><th>Aktualizacja</th><td>Ansible aktualizuje instalację i usługę na VPS-ie.</td><td>Po zmianie obrazu lub szablonu kolejne pody startują z nową wersją. Trwający job nie zmienia obrazu w locie.</td></tr><tr><th>Gdy nikt nie buduje</th><td>Trzy usługi czekają.</td><td><code>minRunners: 0</code>: zero podów wykonawczych. Listener i kontroler nadal działają.</td></tr></tbody></table></div></section>
+<section class="slide screenshot-slide" id="21" data-section="arc" data-title="Instalacja ARC z dwóch chartów"><div class="content"><div class="kicker">Helm · kontroler, następnie skala</div><h2>Instalacja ARC z dwóch chartów</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-helm-controller"><div class="frame-body"><strong>Pierwszy chart: kontroler w arc-system.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Pierwszy chart: kontroler w arc-system.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-helm-runners"><div class="frame-body"><strong>Drugi chart: pula tdo-arc w arc-runners. Polecenia upgrade --install w tej próbie zaktualizowały istniejące wydania.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Drugi chart: pula tdo-arc w arc-runners. Polecenia upgrade --install w tej próbie zaktualizowały istniejące wydania.</span></figcaption></figure></div></div></section>
+<section class="slide screenshot-slide frame-with-command" id="22" data-section="arc" data-title="Listener czeka, nawet gdy nie ma runnerów"><div class="content"><div class="kicker">Headlamp · arc-system</div><h2>Listener czeka, nawet gdy nie ma runnerów</h2><figure class="screenshot" data-screenshot="vps-arc-listener"><div class="frame-body"><strong>W arc-system działa listener puli tdo-arc. Dopiero po przydzieleniu pracy ARC tworzy pod wykonawczy w arc-runners.</strong></div><figcaption><b data-frame-label>Headlamp</b><span data-frame-note>W arc-system działa listener puli tdo-arc. Dopiero po przydzieleniu pracy ARC tworzy pod wykonawczy w arc-runners.</span></figcaption></figure><p>Wartości Helm: <code>minRunners: 0</code>, <code>maxRunners: 2</code> dla całej puli.</p></div></section>
+<section class="slide" id="23" data-section="arc" data-title="Jeden workflow do obserwacji poda"><div class="content"><div class="kicker">Plik .github/workflows/observe-runner.yml</div><h2>Jeden workflow do obserwacji poda</h2><pre class="compact-code"><code class="language-yaml">on: workflow_dispatch
+permissions: {}
+jobs:
+  observe:
+    runs-on: tdo-arc
+    timeout-minutes: 3
+    steps:
+      - name: Znajdź ten pod w arc-runners
+        run: |
+          echo &quot;Runner: $RUNNER_NAME&quot;
+          echo &quot;Pod: $POD_NAME&quot;
+          sleep 75</code></pre><p><code>POD_NAME</code> pochodzi z <code>metadata.name</code> przez Downward API. Przez 75 sekund można równocześnie obserwować job i pod.</p></div></section>
+<section class="slide screenshot-slide" id="24" data-section="arc" data-title="Brak poda wykonawczego"><div class="content"><div class="kicker">Cykl ARC · 1/7</div><h2>Brak poda wykonawczego</h2><figure class="screenshot" data-screenshot="vps-arc-empty"><div class="frame-body"><strong>Headlamp: filtr arc-runners. Lista podów jest pusta przed uruchomieniem workflow.</strong></div><figcaption><b data-frame-label>Headlamp · arc-runners</b><span data-frame-note>Headlamp: filtr arc-runners. Lista podów jest pusta przed uruchomieniem workflow.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="25" data-section="arc" data-title="W GitHub Actions powstaje nowy run"><div class="content"><div class="kicker">Cykl ARC · 2/7</div><h2>W GitHub Actions powstaje nowy run</h2><figure class="screenshot" data-screenshot="vps-arc-new-run-detal"><div class="frame-body"><strong>Workflow obserwacyjny uruchomiono z main. Numer runu: 47419010872.</strong></div><figcaption><b data-frame-label>GitHub Actions</b><span data-frame-note>Workflow obserwacyjny uruchomiono z main. Numer runu: 47419010872.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="26" data-section="arc" data-title="W Headlamp pojawia się nowy pod"><div class="content"><div class="kicker">Cykl ARC · 3/7</div><h2>W Headlamp pojawia się nowy pod</h2><figure class="screenshot" data-screenshot="vps-arc-setup"><div class="frame-body"><strong>ARC utworzył pod. Kontenery dopiero startują; pojawienie się nazwy nie oznacza jeszcze gotowości.</strong></div><figcaption><b data-frame-label>Headlamp · arc-runners</b><span data-frame-note>ARC utworzył pod. Kontenery dopiero startują; pojawienie się nazwy nie oznacza jeszcze gotowości.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="27" data-section="arc" data-title="Ten sam pod osiąga Ready"><div class="content"><div class="kicker">Cykl ARC · 4/7</div><h2>Ten sam pod osiąga Ready</h2><figure class="screenshot" data-screenshot="vps-arc-ready"><div class="frame-body"><strong>W kolumnie Ready jest 2/2. Własny builder pracuje w tym podzie; nie korzysta z gniazda Dockera węzła.</strong></div><figcaption><b data-frame-label>Headlamp · arc-runners</b><span data-frame-note>W kolumnie Ready jest 2/2. Własny builder pracuje w tym podzie; nie korzysta z gniazda Dockera węzła.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="28" data-section="arc" data-title="GitHub wykonuje krok workflow"><div class="content"><div class="kicker">Cykl ARC · 5/7</div><h2>GitHub wykonuje krok workflow</h2><figure class="screenshot" data-screenshot="vps-arc-running-detal"><div class="frame-body"><strong>Krok „Znajdź ten pod w arc-runners” działa na przydzielonym runnerze.</strong></div><figcaption><b data-frame-label>GitHub Actions</b><span data-frame-note>Krok „Znajdź ten pod w arc-runners” działa na przydzielonym runnerze.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="29" data-section="arc" data-title="GitHub kończy zadanie"><div class="content"><div class="kicker">Cykl ARC · 6/7</div><h2>GitHub kończy zadanie</h2><figure class="screenshot" data-screenshot="vps-arc-finished"><div class="frame-body"><strong>Stan succeeded dotyczy tego samego joba. Pod nie jest już potrzebny do następnego zadania.</strong></div><figcaption><b data-frame-label>GitHub Actions</b><span data-frame-note>Stan succeeded dotyczy tego samego joba. Pod nie jest już potrzebny do następnego zadania.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="30" data-section="arc" data-title="Headlamp pokazuje Terminating"><div class="content"><div class="kicker">Cykl ARC · 7/7</div><h2>Headlamp pokazuje Terminating</h2><figure class="screenshot" data-screenshot="vps-arc-terminating"><div class="frame-body"><strong>Ten sam pod kończy pracę. Po jego usunięciu pula może wrócić do zera.</strong></div><figcaption><b data-frame-label>Headlamp · arc-runners</b><span data-frame-note>Ten sam pod kończy pracę. Po jego usunięciu pula może wrócić do zera.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide frame-with-command" id="31" data-section="obrazy" data-section-start data-section-title="Repozytorium i obrazy" data-title="Repo na dziś"><div class="content"><div class="kicker">GitHub · publiczny starter</div><h2>Repo na dziś</h2><figure class="screenshot" data-screenshot="vps-repo"><div class="frame-body"><strong>backend/ zawiera serwer Python, frontend/ stronę i Nginx. W k8s/ uczestnicy napiszą manifesty.</strong></div><figcaption><b data-frame-label>GitHub · repozytorium</b><span data-frame-note>backend/ zawiera serwer Python, frontend/ stronę i Nginx. W k8s/ uczestnicy napiszą manifesty.</span></figcaption></figure><p class="source-links"><a href="https://github.com/shihan-project/tdo-arc-k3s-starter">Otwórz repozytorium startera</a></p></div></section>
+<section class="slide" id="32" data-section="obrazy" data-title="Frontend: HTML pokazuje wersję strony i odpowiedź API"><div class="content"><div class="kicker">frontend/index.html · fragment</div><h2>Frontend: HTML pokazuje wersję strony i odpowiedź API</h2><pre class="compact-code"><code class="language-html">&lt;p&gt;SHA frontendu: &lt;code&gt;&lt;!--# include virtual=&quot;/revision.txt&quot; --&gt;&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;Backend: &lt;output id=&quot;backend&quot;&gt;oczekiwanie na odpowiedź…&lt;/output&gt;&lt;/p&gt;</code></pre><pre class="compact-code"><code class="language-javascript">const response = await fetch(&#x27;api/version&#x27;, {cache: &#x27;no-store&#x27;});
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const {git_sha, hostname} = await response.json();
+output.textContent = `${git_sha} (pod: ${hostname})`;</code></pre><p>Pierwszy SHA pochodzi z obrazu Nginx. Drugi pochodzi z odpowiedzi backendu. Względny URL działa też pod prefiksem <code>kubectl proxy</code>.</p></div></section>
+<section class="slide" id="33" data-section="obrazy" data-title="Backend: Python odpowiada na GET /version"><div class="content"><div class="kicker">backend/app.py · fragment obsługi /version</div><h2>Backend: Python odpowiada na GET /version</h2><pre class="compact-code"><code class="language-python">sha = REVISION.read_text(encoding=&quot;utf-8&quot;).strip()
+# W ścieżce /version:
+version = {&quot;component&quot;: &quot;backend&quot;, &quot;git_sha&quot;: sha,
+           &quot;hostname&quot;: socket.gethostname()}
+if message := os.environ.get(&quot;MESSAGE&quot;):
+    version[&quot;message&quot;] = message
+self.reply(200, json.dumps(version), &quot;application/json&quot;)</code></pre><p><code>git_sha</code> identyfikuje kod, a <code>hostname</code> pozwala rozpoznać replikę obsługującą żądanie.</p></div></section>
+<section class="slide" id="34" data-section="obrazy" data-title="Jeden build argument: GIT_SHA"><div class="content"><div class="kicker">Dwa Dockerfile · fragmenty dotyczące aplikacji</div><h2>Jeden build argument: GIT_SHA</h2><div class="two story-columns"><div><h3>backend/Dockerfile</h3><pre class="compact-code"><code class="language-dockerfile">FROM python:3.13-alpine
+WORKDIR /app
+COPY app.py ./
+ARG GIT_SHA=local-dev
+RUN printf &#x27;%s\n&#x27; &quot;$GIT_SHA&quot; &gt; /app/REVISION
+USER 65532:65532
+CMD [&quot;python&quot;, &quot;app.py&quot;]</code></pre></div><div><h3>frontend/Dockerfile</h3><pre class="compact-code"><code class="language-dockerfile">FROM nginxinc/nginx-unprivileged:stable-alpine
+COPY index.html /site/index.html
+ARG GIT_SHA=local-dev
+USER root
+RUN printf &#x27;%s\n&#x27; &quot;$GIT_SHA&quot; &gt; /site/revision.txt
+USER 101:101</code></pre></div></div><pre class="compact-code"><code class="language-bash">docker build --build-arg &quot;GIT_SHA=$(git rev-parse HEAD)&quot; --tag backend:lokalny backend</code></pre><p>Do Deploymentu nie przekazujemy SHA jako zmiennej środowiskowej.</p></div></section>
+<section class="slide" id="35" data-section="obrazy" data-title="Ta linia wypycha obraz do GitHub Packages"><div class="content"><div class="kicker">.github/workflows/build-image.yml · polecenie joba</div><h2>Ta linia wypycha obraz do GitHub Packages</h2><pre class="compact-code"><code class="language-bash">docker buildx build --platform linux/amd64 --build-arg "GIT_SHA=$GITHUB_SHA" \
+  --tag "$image:$GITHUB_SHA" --metadata-file image.json --push "./$COMPONENT"</code></pre><p><code>--push</code> publikuje wynik w GHCR. Job loguje się przez <code>docker login --password-stdin</code>, używając <code>GITHUB_TOKEN</code> z <code>packages: write</code>. Każdy komponent ma własny job.</p><p class="source-links"><a href="https://github.com/shihan-project/tdo-arc-k3s-demo/blob/5c318ab182dc77c33acdca6318fab46a14efc36f/.github/workflows/build-image.yml">Pełny krok w repozytorium</a></p><p>Nazwa obrazu mówi Dockerowi, <b>dokąd</b> wypchnąć:</p><pre class="compact-code"><code class="language-bash">#  rejestr / organizacja / repozytorium - komponent : tag
+ghcr.io/shihan-project/tdo-arc-k3s-demo-backend:5c318ab182dc…</code></pre></div></section>
+<section class="slide screenshot-slide" id="36" data-section="obrazy" data-title="Wynik pushu backendu w logu Actions"><div class="content"><div class="kicker">GitHub Actions · wykonany build</div><h2>Wynik pushu backendu w logu Actions</h2><figure class="screenshot" data-screenshot="vps-push-output"><div class="frame-body"><strong>W logu joba widać adres ghcr.io z digestem wyniku buildu. Czerwona ramka wskazuje opublikowaną referencję.</strong></div><figcaption><b data-frame-label>GitHub Actions · build</b><span data-frame-note>W logu joba widać adres ghcr.io z digestem wyniku buildu. Czerwona ramka wskazuje opublikowaną referencję.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="37" data-section="obrazy" data-title="Tak wygląda opublikowany pakiet"><div class="content"><div class="kicker">Repozytorium → Packages → backend</div><h2>Tak wygląda opublikowany pakiet</h2><figure class="screenshot" data-screenshot="vps-package"><div class="frame-body"><strong>Zakładka Installation podaje nazwę pakietu i polecenie docker pull. Dla wdrożenia zapisujemy dokładny digest osobno dla każdego komponentu.</strong></div><figcaption><b data-frame-label>GitHub Packages</b><span data-frame-note>Zakładka Installation podaje nazwę pakietu i polecenie docker pull. Dla wdrożenia zapisujemy dokładny digest osobno dla każdego komponentu.</span></figcaption></figure></div></section>
+<section class="slide" id="38" data-section="obrazy" data-title="Tag a digest"><div class="content"><div class="kicker">Który obraz dokładnie wdrażamy?</div><h2>Tag a digest</h2><pre class="compact-code"><code class="language-bash">ghcr.io/org/app-backend:main            # tag: nazwa, można ją przestawić
+ghcr.io/org/app-backend@sha256:1f3a…    # digest: skrót konkretnej zawartości</code></pre><p>Wdrażamy digest: każdy pod dostaje dokładnie ten obraz, który zbudował job. Zmiana digestu zmienia manifest, więc Kubernetes robi rollout.</p></div></section>
+<section class="slide" id="39" data-section="manifesty" data-section-start data-section-title="Deployment i Service" data-title="Deployment backendu: replika, etykieta, obraz"><div class="content"><div class="kicker">k8s/backend-deployment.yaml · pierwszy manifest</div><h2>Deployment backendu: replika, etykieta, obraz</h2><pre class="compact-code"><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: backend}}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      containers:
+        - name: backend
+          image: example.invalid/backend:wersja-a
+          ports: [{name: http, containerPort: 8080}]</code></pre><p><code>example.invalid/backend:wersja-a</code> to jawny przykład. Przed pierwszym apply wpisz w tym polu rzeczywisty obraz A z GHCR.</p></div></section>
+<section class="slide" id="40" data-section="manifesty" data-title="Requests rezerwują miejsce. Limits wyznaczają górną granicę."><div class="content"><div class="kicker">spec.template.spec.containers[]</div><h2>Requests rezerwują miejsce. Limits wyznaczają górną granicę.</h2><div class="two story-columns"><div><h3>Backend</h3><pre class="compact-code"><code class="language-yaml">resources:
+  requests: {cpu: 100m, memory: 48Mi}
+  limits:   {cpu: 250m, memory: 96Mi}</code></pre></div><div><h3>Frontend</h3><pre class="compact-code"><code class="language-yaml">resources:
+  requests: {cpu: 50m, memory: 32Mi}
+  limits:   {cpu: 150m, memory: 64Mi}</code></pre></div></div><p>Scheduler planuje według requests. Backend może wykorzystać więcej niż 100m CPU, aż do limitu 250m. Podczas aktualizacji policz też dodatkową replikę.</p></div></section>
+<section class="slide diff-apps" id="41" data-section="manifesty" data-title="Co zmienić w Deploymencie frontendu?"><div class="content"><div class="kicker">Ten sam szkielet Deploymentu · pokazane tylko różnice</div><h2>Co zmienić w Deploymencie frontendu?</h2><div class="two story-columns"><div><h3>Backend</h3><pre class="compact-code"><code class="language-yaml">metadata: {name: backend}
+# selektor i etykieta poda
+app: backend
+# kontener
+name: backend
+image: example.invalid/backend:wersja-a
+# użytkownik procesu
+runAsUser: 65532</code></pre></div><div><h3>Frontend</h3><pre class="compact-code"><code class="language-yaml">metadata: {name: frontend}
+# selektor i etykieta poda
+app: frontend
+# kontener
+name: frontend
+image: example.invalid/frontend:wersja-a
+# użytkownik procesu
+runAsUser: 101</code></pre></div></div><p>Odpowiadające sobie wartości są obok siebie. Oba komponenty słuchają na porcie 8080.</p></div></section>
+<section class="slide" id="42" data-section="manifesty" data-title="Zapowiedź: jeden szablon, dwa pliki wartości"><div class="content"><div class="kicker">Helm · tylko pokazujemy, nie implementujemy</div><h2>Zapowiedź: jeden szablon, dwa pliki wartości</h2><div class="two story-columns"><div><pre class="compact-code"><code class="language-yaml"># templates/deployment.yaml
+metadata: {name: {{ .Values.name }}}
+...
+  image: {{ .Values.image }}
+  securityContext: {runAsUser: {{ .Values.user }}}</code></pre></div><div><pre class="compact-code"><code class="language-yaml"># values-backend.yaml
+name: backend
+image: ghcr.io/…-backend@sha256:…
+user: 65532
+
+# values-frontend.yaml
+name: frontend
+image: ghcr.io/…-frontend@sha256:…
+user: 101</code></pre></div></div><pre class="compact-code"><code class="language-bash">helm template backend ./chart -f values-backend.yaml    # → gotowy YAML backendu
+helm template frontend ./chart -f values-frontend.yaml  # → gotowy YAML frontendu</code></pre></div></section>
+<section class="slide" id="43" data-section="manifesty" data-title="Backend sprawdzamy po HTTP, Nginx poleceniem"><div class="content"><div class="kicker">kubelet · trzy sondy</div><h2>Backend sprawdzamy po HTTP, Nginx poleceniem</h2><div class="two story-columns"><div><h3>Python · httpGet</h3><pre class="compact-code"><code class="language-yaml">startupProbe:
+  httpGet: {path: /healthz, port: http}
+  periodSeconds: 2
+  failureThreshold: 20
+readinessProbe:
+  httpGet: {path: /readyz, port: http}
+livenessProbe:
+  httpGet: {path: /healthz, port: http}</code></pre></div><div><h3>Nginx · exec</h3><pre class="compact-code"><code class="language-yaml">startupProbe:
+  exec: {command: [pidof, nginx]}
+readinessProbe:
+  exec: {command: [test, &#x27;-s&#x27;, /site/index.html]}
+livenessProbe:
+  exec: {command: [pidof, nginx]}</code></pre></div></div><p>Kod zakończenia 0 oznacza sukces sondy exec. <code>pidof</code> sprawdza proces, <code>test</code> — czy plik strony jest niepusty.</p><p>Sposoby sprawdzania w Kubernetes: <code>httpGet</code>, <code>exec</code>, <code>tcpSocket</code> (czy port przyjmuje połączenie) i <code>grpc</code>.</p></div></section>
+<section class="slide" id="44" data-section="manifesty" data-title="Co się dzieje, gdy sonda zawodzi?"><div class="content"><div class="kicker">Trzy sondy, trzy skutki</div><h2>Co się dzieje, gdy sonda zawodzi?</h2><table class="comparison story-table"><thead><tr><th>Sonda</th><th>Pytanie</th><th>Gdy zawodzi</th></tr></thead><tbody><tr><th>startup</th><td>czy już wystartował?</td><td>pozostałe sondy czekają; po przekroczeniu progu restart</td></tr><tr><th>readiness</th><td>czy może przyjmować ruch?</td><td>pod wypada z Service, bez restartu</td></tr><tr><th>liveness</th><td>czy trzeba go restartować?</td><td>kubelet restartuje kontener</td></tr></tbody></table><p>Backend startuje 20 s. Budżet sondy startup to 20 prób × 2 s = ok. 40 s.</p><p>Sondy <code>httpGet</code> to zwykłe żądania i widać je w logu aplikacji; sondy <code>exec</code> w logu HTTP się nie pojawiają.</p></div></section>
+<section class="slide" id="45" data-section="manifesty" data-title="Service wybiera pody backendu"><div class="content"><div class="kicker">Dopasowanie po etykiecie</div><h2>Service wybiera pody backendu</h2><div class="match-diagram"><div><h3>Service/backend</h3><pre class="compact-code"><code class="language-yaml">spec:
+  selector: {app: backend}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http</code></pre></div><strong class="match-arrow" aria-label="pasuje do">→</strong><div><h3>Deployment → szablon poda</h3><pre class="compact-code"><code class="language-yaml">template:
+  metadata:
+    labels: {app: backend}
+  spec:
+    containers:
+      - name: backend
+        ports: [{name: http, containerPort: 8080}]</code></pre></div></div><p><code>selector.app: backend</code> → <code>labels.app: backend</code>. <code>targetPort: http</code> → nazwany port kontenera.</p></div></section>
+<section class="slide screenshot-slide frame-with-command" id="46" data-section="manual" data-section-start data-section-title="Ręczne wdrożenie i HTTP" data-title="Wdróż backend A i jego Service"><div class="content"><div class="kicker">Terminal 1 · obraz A wpisany w YAML</div><h2>Wdróż backend A i jego Service</h2><figure class="screenshot" data-screenshot="vps-apply-backend"><div class="frame-body"><strong>Pierwszy apply utworzył Deployment backend i Service backend. W tej próbie plik zawierał rzeczywisty digest wersji A.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Pierwszy apply utworzył Deployment backend i Service backend. W tej próbie plik zawierał rzeczywisty digest wersji A.</span></figcaption></figure><p>A w tej próbie: <code>e7f8af392430</code>. Następna zmiana wersji użyje <code>kubectl set image</code> na istniejącym Deploymencie.</p></div></section>
+<section class="slide screenshot-slide frame-with-command" id="47" data-section="manual" data-title="Backend: od Pending do Ready=True"><div class="content"><div class="kicker">Terminal 2 · obserwacja uruchomiona przed apply</div><h2>Backend: od Pending do Ready=True</h2><figure class="screenshot" data-screenshot="vps-pod-conditions"><div class="frame-body"><strong>Jeden strumień kubectl: dla tego samego poda zmieniają się PHASE, STARTED i warunek Ready. Kubelet czeka na start Pythona.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Jeden strumień kubectl: dla tego samego poda zmieniają się PHASE, STARTED i warunek Ready. Kubelet czeka na start Pythona.</span></figcaption></figure><p><code>Running</code> nie oznacza jeszcze <code>Ready=True</code>.</p></div></section>
+<section class="slide screenshot-slide frame-with-command" id="48" data-section="manual" data-title="Port-forward do poda backendu"><div class="content"><div class="kicker">Backend na laptopie i w klastrze</div><h2>Port-forward do poda backendu</h2><figure class="screenshot" data-screenshot="vps-curl-local"><div class="frame-body"><strong>Lokalny kontener: http://127.0.0.1:18088/version.</strong></div><figcaption><b data-frame-label>Docker · laptop</b><span data-frame-note>Lokalny kontener: http://127.0.0.1:18088/version.</span></figcaption></figure><pre class="compact-code"><code class="language-bash">POD=$(kubectl -n "$NS" get pod -l app=backend -o name)
+kubectl -n "$NS" port-forward "$POD" 8080:8080
+# W drugim terminalu:
+curl http://127.0.0.1:8080/version</code></pre><p>Lokalny port 8080 prowadzi prosto do portu 8080 tego poda. Po wymianie poda przekierowanie trzeba uruchomić ponownie.</p></div></section>
+<section class="slide screenshot-slide" id="49" data-section="manual" data-title="Uruchom frontend i sprawdź jego pod"><div class="content"><div class="kicker">Terminal · najpierw manifesty, potem odczyt</div><h2>Uruchom frontend i sprawdź jego pod</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-apply-frontend"><div class="frame-body"><strong>Kubectl utworzył Deployment i Service frontendu.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Kubectl utworzył Deployment i Service frontendu.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-frontend-pod"><div class="frame-body"><strong>Selektor app=frontend zwraca gotowy pod Nginx: 1/1 Running.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Selektor app=frontend zwraca gotowy pod Nginx: 1/1 Running.</span></figcaption></figure></div></div></section>
+<section class="slide" id="50" data-section="manual" data-title="Dwie usługi jednocześnie"><div class="content"><div class="kicker">Backend i frontend w przeglądarce</div><h2>Dwie usługi jednocześnie</h2><pre class="compact-code"><code class="language-bash"># Terminal 1: lewy port to laptop, prawy to pod
+kubectl -n "$NS" port-forward service/backend 8082:8080
+# Terminal 2: lokalne porty muszą być różne
+kubectl -n "$NS" port-forward service/frontend 8080:8080
+# Przeglądarka: http://127.0.0.1:8082/version i http://127.0.0.1:8080/</code></pre><p>Inna opcja: <code>kubectl proxy</code>. Jeden proces daje dostęp do wszystkich usług przez API, ale adres jest długi:</p><pre class="compact-code"><code class="language-bash">kubectl proxy --port 8001
+# http://127.0.0.1:8001/api/v1/namespaces/$NS/services/frontend:http/proxy/</code></pre></div></section>
+<section class="slide" id="51" data-section="wydania" data-section-start data-section-title="Zmiana wersji pod ruchem" data-title="RollingUpdate i Recreate"><div class="content"><div class="kicker">Jedna replika · dwa sposoby wymiany A na B</div><h2>RollingUpdate i Recreate</h2><div class="two story-columns"><div><h3>RollingUpdate · miejsce na drugi pod</h3><ol class="story-flow"><li>A gotowy</li><li>A + B jednocześnie</li><li>B gotowy, A znika</li></ol><pre class="compact-code"><code class="language-yaml">strategy:
+  type: RollingUpdate
+  rollingUpdate: {maxSurge: 1, maxUnavailable: 0}</code></pre></div><div><h3>Recreate · przerwa zanim B będzie gotowy</h3><ol class="story-flow"><li>A gotowy</li><li>A znika</li><li>B startuje → przyjmuje ruch</li></ol><pre class="compact-code"><code class="language-yaml">strategy: {type: Recreate}</code></pre></div></div><p>W obu próbach ten sam frontend, trasa do backendu i obrazy A → B. Backend startuje przez 20 s.</p><p>Bez <code>strategy</code> Kubernetes stosuje <b>RollingUpdate</b> z <code>maxSurge: 25%</code> i <code>maxUnavailable: 25%</code>. Przy jednej replice: najpierw dodatkowy pod, stary znika dopiero po jego gotowości.</p></div></section>
+<section class="slide screenshot-slide" id="52" data-section="wydania" data-title="Ustaw obraz A na istniejącym Deploymencie"><div class="content"><div class="kicker">1/4 · terminal wdrożeń</div><h2>Ustaw obraz A na istniejącym Deploymencie</h2><figure class="screenshot" data-screenshot="vps-stage-a"><div class="frame-body"><strong>BACK_A wskazuje niezmienny digest obrazu z wydania A. Kubectl potwierdza zmianę obrazu backendu.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>BACK_A wskazuje niezmienny digest obrazu z wydania A. Kubectl potwierdza zmianę obrazu backendu.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="53" data-section="wydania" data-title="Sprawdź, co zwraca wersja A"><div class="content"><div class="kicker">2/4 · terminal HTTP</div><h2>Sprawdź, co zwraca wersja A</h2><figure class="screenshot" data-screenshot="vps-stage-a-curl"><div class="frame-body"><strong>GET przez Nginx zwraca HTTP 200, SHA A i nazwę poda. Pozostaw ten URL do dalszej obserwacji.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>GET przez Nginx zwraca HTTP 200, SHA A i nazwę poda. Pozostaw ten URL do dalszej obserwacji.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide" id="54" data-section="wydania" data-title="Zmień obraz backendu na B"><div class="content"><div class="kicker">3/4 · terminal wdrożeń</div><h2>Zmień obraz backendu na B</h2><figure class="screenshot" data-screenshot="vps-set-rolling"><div class="frame-body"><strong>W pierwszym terminalu zmieniamy tylko obraz backendu. W drugim watch już wysyła żądania przez niezmieniony frontend.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>W pierwszym terminalu zmieniamy tylko obraz backendu. W drugim watch już wysyła żądania przez niezmieniony frontend.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide frame-with-command" id="55" data-section="wydania" data-title="W strumieniu HTTP pojawia się SHA wydania B"><div class="content"><div class="kicker">4/4 · równoczesny watch z curl</div><h2>W strumieniu HTTP pojawia się SHA wydania B</h2><figure class="screenshot" data-screenshot="vps-watch-rolling"><div class="frame-body"><strong>Kolejne żądania do tego samego URL: o 20:21:55 odpowiedział pod A, a sekundę później pod B. Obie odpowiedzi miały HTTP 200.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Kolejne żądania do tego samego URL: o 20:21:55 odpowiedział pod A, a sekundę później pod B. Obie odpowiedzi miały HTTP 200.</span></figcaption></figure><p><code>watch --follow --interval 1</code> dopisuje próbki na ekranie. <code>tee --append</code> zapisuje je do pliku.</p></div></section>
+<section class="slide screenshot-slide" id="56" data-section="wydania" data-title="Jedna zadana replika, dwa gotowe pody"><div class="content"><div class="kicker">RollingUpdate · w trakcie tej samej zmiany</div><h2>Jedna zadana replika, dwa gotowe pody</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-rolling-two-pods"><div class="frame-body"><strong>Headlamp: dwie różne nazwy podów backendu, oba 1/1. W specyfikacji Deploymentu nadal replicas: 1.</strong></div><figcaption><b data-frame-label>Headlamp</b><span data-frame-note>Headlamp: dwie różne nazwy podów backendu, oba 1/1. W specyfikacji Deploymentu nadal replicas: 1.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-rolling-browser-b"><div class="frame-body"><strong>W przeglądarce frontend nadal ma SHA A; jego zapytanie do backendu zwraca już SHA B.</strong></div><figcaption><b data-frame-label>Przeglądarka</b><span data-frame-note>W przeglądarce frontend nadal ma SHA A; jego zapytanie do backendu zwraca już SHA B.</span></figcaption></figure></div></div></section>
+<section class="slide screenshot-slide" id="57" data-section="wydania" data-title="Po odświeżeniu przeglądarka pokazuje wydanie B"><div class="content"><div class="kicker">Zmieniamy teraz obraz samej strony</div><h2>Po odświeżeniu przeglądarka pokazuje wydanie B</h2><figure class="screenshot" data-screenshot="vps-frontend-b"><div class="frame-body"><strong>Po zmianie obrazu frontendu nagłówek strony zmienił się z „Wydanie A na K3s” na „Wydanie B na K3s”.</strong></div><figcaption><b data-frame-label>Przeglądarka</b><span data-frame-note>Po zmianie obrazu frontendu nagłówek strony zmienił się z „Wydanie A na K3s” na „Wydanie B na K3s”.</span></figcaption></figure></div></section>
+<section class="slide screenshot-slide frame-with-command" id="58" data-section="wydania" data-title="Co widzi użytkownik, gdy nie ma gotowego backendu?"><div class="content"><div class="kicker">Recreate · ten sam test po powrocie do A</div><h2>Co widzi użytkownik, gdy nie ma gotowego backendu?</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-watch-recreate"><div class="frame-body"><strong>W strumieniu curl odpowiedź aplikacji ustępuje błędowi pośrednika, zanim pod B uzyska gotowość.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>W strumieniu curl odpowiedź aplikacji ustępuje błędowi pośrednika, zanim pod B uzyska gotowość.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-recreate-outage"><div class="frame-body"><strong>Strona Nginx działa. W polu Backend przeglądarka pokazuje HTTP 502.</strong></div><figcaption><b data-frame-label>Przeglądarka</b><span data-frame-note>Strona Nginx działa. W polu Backend przeglądarka pokazuje HTTP 502.</span></figcaption></figure></div><p>Przed drugim pomiarem ustaw <code>strategy: {type: Recreate}</code>, bez pola <code>rollingUpdate</code>.</p></div></section>
+<section class="slide screenshot-slide frame-with-command" id="59" data-section="wydania" data-title="Usuń jedyny pod podczas obserwacji curl"><div class="content"><div class="kicker">Osobna próba · bez zmiany obrazu</div><h2>Usuń jedyny pod podczas obserwacji curl</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-delete-pod"><div class="frame-body"><strong>Kubectl usuwa wskazany pod. Deployment nadal wymaga jednej repliki.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Kubectl usuwa wskazany pod. Deployment nadal wymaga jednej repliki.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-watch-delete"><div class="frame-body"><strong>Watch pokazał błąd HTTP, dopóki zastępczy backend nie osiągnął gotowości.</strong></div><figcaption><b data-frame-label>Pracownia PJATK</b><span data-frame-note>Watch pokazał błąd HTTP, dopóki zastępczy backend nie osiągnął gotowości.</span></figcaption></figure></div><p>To próba odtworzenia poda, a nie wdrożenie nowej wersji.</p></div></section>
+<section class="slide" id="60" data-section="wydania" data-title="Coś nie działa? Cztery polecenia"><div class="content"><div class="kicker">Diagnostyka na laboratorium</div><h2>Coś nie działa? Cztery polecenia</h2><pre class="compact-code"><code class="language-bash">kubectl -n "$NS" get pods
+kubectl -n "$NS" describe pod NAZWA
+kubectl -n "$NS" events
+kubectl -n "$NS" logs NAZWA --previous   # log poprzedniego, zrestartowanego kontenera</code></pre><table class="comparison story-table"><thead><tr><th>Status</th><th>Zwykle oznacza</th></tr></thead><tbody><tr><th>ImagePullBackOff</th><td>zły adres obrazu albo pakiet nie jest publiczny</td></tr><tr><th>CrashLoopBackOff</th><td>proces w kontenerze ciągle się kończy: czytaj logi</td></tr><tr><th>Pending</th><td>brak miejsca (requests, quota) lub węzła</td></tr><tr><th>Running, ale 0/1</th><td>sonda readiness nie przechodzi</td></tr></tbody></table></div></section>
+<section class="slide" id="61" data-section="wydania" data-title="Cofnięcie wydania"><div class="content"><div class="kicker">Gdy wersja B jest zła</div><h2>Cofnięcie wydania</h2><pre class="compact-code"><code class="language-bash">kubectl -n "$NS" rollout history deployment/backend
+kubectl -n "$NS" rollout undo deployment/backend
+kubectl -n "$NS" rollout status deployment/backend</code></pre><p><code>undo</code> przywraca poprzedni szablon poda (np. obraz). Plików w repozytorium nie zmienia, więc następny deploy z CI wyśle to, co jest na <code>main</code>.</p></div></section>
+<section class="slide" id="62" data-section="ci" data-section-start data-section-title="Dostęp CI do klastra" data-title="Przygotuj kubectl i zaloguj job sekretem do odczytu"><div class="content"><div class="kicker">Pierwsze połączenie CI · read-pods.yml</div><h2>Przygotuj kubectl i zaloguj job sekretem do odczytu</h2><pre class="compact-code"><code class="language-yaml">- name: Tylko kubectl get pods
+  run: |
+    echo "${{ vars.K3S_CA_B64 }}" | base64 -d &gt; ca.crt
+    kubectl --server="${{ vars.K3S_API_SERVER }}" --certificate-authority=ca.crt \
+      --token="${{ secrets.K3S_READ_TOKEN }}" --namespace="${{ vars.K3S_NAMESPACE }}" get pods</code></pre><p>Akcja <code>setup-kubectl</code> daje klienta. Adres API, CA i token <code>ci-read</code> przekazujemy wprost w poleceniu.</p></div></section>
+<section class="slide screenshot-slide" id="63" data-section="ci" data-title="Job z sekretem odczytał pody"><div class="content"><div class="kicker">GitHub Actions · wykonanie kroku</div><h2>Job z sekretem odczytał pody</h2><figure class="screenshot" data-screenshot="vps-read-log"><div class="frame-body"><strong>W kroku odczytu widać prawdziwe pody frontendu i backendu. Sekret repozytorium usunięto po próbie.</strong></div><figcaption><b data-frame-label>GitHub Actions · read-pods</b><span data-frame-note>W kroku odczytu widać prawdziwe pody frontendu i backendu. Sekret repozytorium usunięto po próbie.</span></figcaption></figure></div></section>
+<section class="slide" id="64" data-section="ci" data-title="GitHub potwierdza tożsamość joba"><div class="content"><div class="kicker">OpenID Connect · skąd API wie, kto wdraża?</div><h2>GitHub potwierdza tożsamość joba</h2><ol class="story-flow"><li>Job prosi GitHub o token z aud = tdo-k3s</li><li>GitHub podpisuje krótkotrwały JWT</li><li>API K3s sprawdza podpis, aud, repo, gałąź i Environment</li><li>RoleBinding nadaje prawa w jednym namespace</li></ol><p><code>id-token: write</code> pozwala jobowi poprosić GitHub o JWT. Uprawnienia do Deploymentów przyznaje Kubernetes.</p></div></section>
+<section class="slide" id="65" data-section="ci" data-title="Kto wystawia token, a kto go sprawdza?"><div class="content"><div class="kicker">OIDC · role</div><h2>Kto wystawia token, a kto go sprawdza?</h2><table class="comparison story-table"><thead><tr><th>Strona</th><th>Co robi</th></tr></thead><tbody><tr><th>GitHub</th><td><b>wystawca (issuer)</b>: podpisuje token JWT dla joba i publikuje klucze publiczne</td></tr><tr><th>Job na runnerze</th><td>prosi GitHuba o token i wysyła go z <code>kubectl</code> do API klastra</td></tr><tr><th>API Kubernetes</th><td><b>weryfikator</b>: sprawdza podpis i reguły; to wbudowana funkcja <code>kube-apiserver</code></td></tr></tbody></table><p>Kubernetes nie jest dla GitHuba serwerem OIDC. GitHub nie łączy się z klastrem: to API pobiera klucze z <code>token.actions.githubusercontent.com</code>. Nie ma żadnego hasła zapisanego w repozytorium.</p></div></section>
+<section class="slide" id="66" data-section="ci" data-title="Co jest w tokenie joba?"><div class="content"><div class="kicker">OIDC · zawartość JWT (skrót)</div><h2>Co jest w tokenie joba?</h2><pre class="compact-code"><code class="language-json">{
+  "iss": "https://token.actions.githubusercontent.com",
+  "aud": "tdo-k3s",
+  "repository_owner_id": "317562516",
+  "repository": "shihan-project/tdo-arc-k3s-demo",
+  "ref": "refs/heads/main",
+  "environment": "lab",
+  "event_name": "push",
+  "repository_visibility": "public",
+  "exp": "… krótki czas życia"
+}</code></pre><p>To są <b>claims</b>: fakty o jobie potwierdzone podpisem GitHuba. Job nie może ich sam zmienić.</p></div></section>
+<section class="slide" id="67" data-section="ci" data-title="Komu API ufa?"><div class="content"><div class="kicker">Na serwerze K3s · AuthenticationConfiguration</div><h2>Komu API ufa?</h2><pre class="compact-code"><code class="language-yaml">jwt:
+  - issuer:
+      url: https://token.actions.githubusercontent.com
+      audiences: [tdo-k3s]
+    claimValidationRules:
+      - expression: claims.repository in ["shihan-project/tdo-arc-k3s-demo"]   # zapisane repozytoria
+      - expression: claims.ref == "refs/heads/main" &amp;&amp; claims.environment == "lab"
+    claimMappings:
+      username:
+        expression: '"tdo:github:" + claims.repository'</code></pre><p>Skrót konfiguracji. Przekazujemy ją flagą <code>--authentication-config</code>. Repozytorium spoza listy dostaje 401.</p></div></section>
+<section class="slide" id="68" data-section="ci" data-title="Od tokenu do uprawnień"><div class="content"><div class="kicker">RBAC · RoleBinding w namespace stanowiska</div><h2>Od tokenu do uprawnień</h2><pre class="compact-code"><code class="language-yaml"># z tokenu API tworzy użytkownika:
+#   tdo:github:shihan-project/tdo-arc-k3s-demo
+kind: RoleBinding
+metadata: {namespace: prowadzacy, name: github-main-lab}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: tdo-arc-deploy}
+subjects:
+  - {kind: User, apiGroup: rbac.authorization.k8s.io, name: "tdo:github:shihan-project/tdo-arc-k3s-demo"}</code></pre><p><b>Uwierzytelnienie</b> (kim jesteś) daje konfiguracja JWT. <b>Autoryzację</b> (co wolno) daje RoleBinding. Repozytorium studenta trzeba dopisać w obu miejscach.</p></div></section>
+<section class="slide" id="69" data-section="ci" data-title="Zamiast sekretu: token OIDC dla tego joba"><div class="content"><div class="kicker">.github/workflows/ci.yml · odrębny krok logowania</div><h2>Zamiast sekretu: token OIDC dla tego joba</h2><pre class="compact-code"><code class="language-yaml">permissions: {contents: read, id-token: write}
+environment: lab
+steps:
+  - name: Logowanie do K3s przez OIDC
+    run: |
+      TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+        "$ACTIONS_ID_TOKEN_REQUEST_URL&amp;audience=tdo-k3s" | jq -r .value)
+      echo "${{ vars.K3S_CA_B64 }}" | base64 -d &gt; ca.crt
+      kubectl config set-cluster k3s --server="${{ vars.K3S_API_SERVER }}" --certificate-authority=ca.crt
+      kubectl config set-credentials ci --token="$TOKEN"
+      kubectl config set-context lab --cluster=k3s --user=ci --namespace="${{ vars.K3S_NAMESPACE }}"
+      kubectl config use-context lab
+      kubectl auth whoami</code></pre><p>Pobieramy JWT od GitHuba i wpisujemy go do kubeconfigu. Kolejne kroki joba używają zwykłego <code>kubectl</code>.</p></div></section>
+<section class="slide screenshot-slide" id="70" data-section="ci" data-title="K3s rozpoznał tożsamość wdrożeniową"><div class="content"><div class="kicker">GitHub Actions · wynik logowania</div><h2>K3s rozpoznał tożsamość wdrożeniową</h2><figure class="screenshot" data-screenshot="vps-oidc-login-detal"><div class="frame-body"><strong>Krok logowania wypisał tożsamość i wynik sprawdzenia RBAC: patch we własnej przestrzeni dozwolony, w kube-system zabroniony.</strong></div><figcaption><b data-frame-label>GitHub Actions · OIDC</b><span data-frame-note>Krok logowania wypisał tożsamość i wynik sprawdzenia RBAC: patch we własnej przestrzeni dozwolony, w kube-system zabroniony.</span></figcaption></figure></div></section>
+<section class="slide" id="71" data-section="ci" data-title="Apply, set image, rollout status"><div class="content"><div class="kicker">Wdrożenie kolejnej wersji · manifesty są już w klastrze</div><h2>Apply, set image, rollout status</h2><pre class="compact-code"><code class="language-bash">kubectl apply -f k8s/backend-service.yaml -f k8s/frontend-service.yaml
+kubectl set image --local -f k8s/backend-deployment.yaml backend="$BACKEND_IMAGE" -o yaml | kubectl apply -f -
+kubectl set image --local -f k8s/frontend-deployment.yaml frontend="$FRONTEND_IMAGE" -o yaml | kubectl apply -f -
+kubectl rollout status deployment/backend --timeout=150s
+kubectl rollout status deployment/frontend --timeout=150s</code></pre><p><code>set image --local</code> wstawia obraz do YAML-a z repozytorium, nie dotykając klastra. <code>apply</code> wysyła całość, więc działają też zmiany sond i limitów.</p></div></section>
+<section class="slide" id="72" data-section="ci" data-title="Workflow wdraża obrazy z dwóch buildów"><div class="content"><div class="kicker">.github/workflows/ci.yml · job deploy</div><h2>Workflow wdraża obrazy z dwóch buildów</h2><pre class="compact-code"><code class="language-yaml">needs: [frontend, backend]
+runs-on: tdo-arc
+# Po kroku logowania:
+steps:
+  - name: Wdrożenie
+    run: |
+      kubectl apply -f k8s/backend-service.yaml -f k8s/frontend-service.yaml
+      # set image --local wstawia obraz do YAML-a z repo, apply wysyła całość do klastra.
+      kubectl set image --local -f k8s/backend-deployment.yaml backend="${{ needs.backend.outputs.image }}" -o yaml | kubectl apply -f -
+      kubectl set image --local -f k8s/frontend-deployment.yaml frontend="${{ needs.frontend.outputs.image }}" -o yaml | kubectl apply -f -
+      kubectl rollout status deployment/backend --timeout=150s
+      kubectl rollout status deployment/frontend --timeout=150s</code></pre><p class="source-links"><a href="https://github.com/shihan-project/tdo-arc-k3s-demo/blob/5c318ab182dc77c33acdca6318fab46a14efc36f/.github/workflows/ci.yml">Otwórz plik użyty w tym przebiegu</a></p></div></section>
+<section class="slide screenshot-slide" id="73" data-section="ci" data-title="Oba buildy zakończone. Oba Deploymenty zaktualizowane."><div class="content"><div class="kicker">GitHub Actions · wynik faktycznego wdrożenia</div><h2>Oba buildy zakończone. Oba Deploymenty zaktualizowane.</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-graph"><div class="frame-body"><strong>Graf przebiegu: deploy czekał na oba joby budujące obrazy.</strong></div><figcaption><b data-frame-label>GitHub Actions</b><span data-frame-note>Graf przebiegu: deploy czekał na oba joby budujące obrazy.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-deploy-log"><div class="frame-body"><strong>W kroku wdrożenia widać wynik obu rolloutów oraz test wersji aplikacji.</strong></div><figcaption><b data-frame-label>GitHub Actions · deploy</b><span data-frame-note>W kroku wdrożenia widać wynik obu rolloutów oraz test wersji aplikacji.</span></figcaption></figure></div></div></section>
+<section class="slide screenshot-slide frame-with-command" id="74" data-section="ci" data-title="Co widać z dwóch różnych stanowisk?"><div class="content"><div class="kicker">Headlamp · dwie niezależne sesje uczestników</div><h2>Co widać z dwóch różnych stanowisk?</h2><div class="photo-pair"><figure class="screenshot" data-screenshot="vps-izolacja-a"><div class="frame-body"><strong>Konto stanowisko-a: własne pody backendu i frontendu.</strong></div><figcaption><b data-frame-label>Headlamp · stanowisko A</b><span data-frame-note>Konto stanowisko-a: własne pody backendu i frontendu.</span></figcaption></figure><figure class="screenshot" data-screenshot="vps-izolacja-b"><div class="frame-body"><strong>Konto stanowisko-b: własny pod strona-b.</strong></div><figcaption><b data-frame-label>Headlamp · stanowisko B</b><span data-frame-note>Konto stanowisko-b: własny pod strona-b.</span></figcaption></figure></div><p>Dwa konta demonstracyjne mają te same role co uczestnicy. W obu kierunkach <code>kubectl --namespace &quot;$CUDZY_NS&quot; auth can-i list pods</code> dało <code>no</code>.</p></div></section>
+<section class="slide" id="75" data-section="ci" data-title="Od commita do działającego poda"><div class="content"><div class="kicker">Podsumowanie</div><h2>Od commita do działającego poda</h2><ol><li>Push na <code>main</code> uruchamia workflow.</li><li>ARC tworzy pod z runnerem.</li><li>Dwa buildy publikują obrazy w GHCR, każdy z digestem.</li><li>Job loguje się do API przez OIDC.</li><li><code>set image --local</code> + <code>apply</code> wysyła manifesty.</li><li>Deployment wymienia pody, sondy decydują, kiedy dostają ruch.</li><li>Service kieruje żądania do gotowych podów.</li></ol></div></section>
+
+
+
+</main>
+<footer class="hud">
+  <a href="../../index.html" aria-label="Powrót do strony kursu">TDO</a>
+  <details class="presentation-picker"><summary>Prezentacje</summary><nav aria-label="Wybór prezentacji">
+    <a href="../docker/index.html">01 — Docker i Compose</a><a href="../ci/index.html">02 — CI i SDLC</a>
+    <a href="../kubernetes/index.html">03 — Kubernetes</a><a href="../ansible/index.html">04 — Ansible</a>
+    <a href="index.html" aria-current="page">K3s i ARC — od runnera do wydania</a>
+  </nav></details>
+  <button type="button" data-prev aria-label="Poprzedni slajd">←</button><div class="progress" aria-hidden="true"><span></span></div>
+  <button type="button" data-next aria-label="Następny slajd">→</button><span class="slide-number" aria-live="polite"></span>
+</footer>
+<script src="../../assets/js/presentations.js"></script>
+<script src="../docker/slides.js"></script>
+<script src="../ci/sections.js"></script>
+<script src="frames.js"></script>
+</body>
+</html>

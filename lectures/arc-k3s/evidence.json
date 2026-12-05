@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "release": {
+    "repo": "shihan-project/tdo-arc-k3s-demo",
+    "run": "47417134729",
+    "backend": {
+      "sha": "5c318ab182dc77c33acdca6318fab46a14efc36f",
+      "image": "ghcr.io/shihan-project/tdo-arc-k3s-demo-backend@sha256:7ffdb54ea7f4d1e1cafc731ba939826a958f381cb750364b418066d3af941132"
+    },
+    "frontend": {
+      "sha": "5c318ab182dc77c33acdca6318fab46a14efc36f",
+      "image": "ghcr.io/shihan-project/tdo-arc-k3s-demo-frontend@sha256:765590d8609028e5880b8398a89814aa5901b7f40b9fe3fc2b3ecc5daed53aab"
+    }
+  },
+  "supplementary": [
+    "vps-rbac-a",
+    "vps-rbac-b",
+    "vps-ci-browser",
+    "vps-readiness",
+    "vps-rollback"
+  ],
+  "frames": {
+    "vps-systemd-idle": {
+      "live": true,
+      "label": "GitHub · grupa runnerów",
+      "caption": "Wiersze runner-01, runner-02 i runner-03 to trzy rejestracje utworzone przez playbook. Nazwy odpowiadają inventory."
+    },
+    "vps-systemd-job": {
+      "live": true,
+      "label": "GitHub · log zadania",
+      "caption": "Run 47416484016: w kroku Set up job GitHub podał Runner name: runner-01. To ta sama nazwa, którą Ansible przekazał do config.sh."
+    },
+    "vps-systemd-offline": {
+      "live": true,
+      "label": "GitHub · grupa runnerów",
+      "caption": "Po zatrzymaniu usług wszystkie trzy wpisy miały stan Offline. Następnie remove.yml wyrejestrował runnery; grupa została pusta."
+    },
+    "vps-k3s-nodes": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "devops3 ma rolę control-plane. Wszystkie trzy węzły mają STATUS Ready."
+    },
+    "vps-k3s-resources": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "API pokazuje dla devops3: 4 CPU pojemności, 1500m CPU i 4608Mi pamięci dostępnych do przydzielania podom."
+    },
+    "vps-headlamp-filter": {
+      "live": true,
+      "label": "Headlamp · filtr namespace",
+      "caption": "Rozwiń filtr Namespaces nad listą podów i wybierz swoją przestrzeń. Na pokazie jest to prowadzacy."
+    },
+    "vps-headlamp-metrics": {
+      "live": true,
+      "label": "Headlamp · pody",
+      "caption": "Kolumny CPU i Memory dotyczą konkretnego wiersza. Ready i Status opisują stan poda, a nie zużycie jego zasobów."
+    },
+    "vps-helm-controller": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Pierwszy chart: kontroler w arc-system."
+    },
+    "vps-helm-runners": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Drugi chart: pula tdo-arc w arc-runners. Polecenia upgrade --install w tej próbie zaktualizowały istniejące wydania."
+    },
+    "vps-arc-listener": {
+      "live": true,
+      "label": "Headlamp",
+      "caption": "W arc-system działa listener puli tdo-arc. Dopiero po przydzieleniu pracy ARC tworzy pod wykonawczy w arc-runners."
+    },
+    "vps-arc-empty": {
+      "live": true,
+      "label": "Headlamp · arc-runners",
+      "caption": "Headlamp: filtr arc-runners. Lista podów jest pusta przed uruchomieniem workflow."
+    },
+    "vps-arc-new-run-detal": {
+      "live": true,
+      "label": "GitHub Actions",
+      "caption": "Workflow obserwacyjny uruchomiono z main. Numer runu: 47419010872."
+    },
+    "vps-arc-setup": {
+      "live": true,
+      "label": "Headlamp · arc-runners",
+      "caption": "ARC utworzył pod. Kontenery dopiero startują; pojawienie się nazwy nie oznacza jeszcze gotowości."
+    },
+    "vps-arc-ready": {
+      "live": true,
+      "label": "Headlamp · arc-runners",
+      "caption": "W kolumnie Ready jest 2/2. Własny builder pracuje w tym podzie; nie korzysta z gniazda Dockera węzła."
+    },
+    "vps-arc-running-detal": {
+      "live": true,
+      "label": "GitHub Actions",
+      "caption": "Krok „Znajdź ten pod w arc-runners” działa na przydzielonym runnerze."
+    },
+    "vps-arc-finished": {
+      "live": true,
+      "label": "GitHub Actions",
+      "caption": "Stan succeeded dotyczy tego samego joba. Pod nie jest już potrzebny do następnego zadania."
+    },
+    "vps-arc-terminating": {
+      "live": true,
+      "label": "Headlamp · arc-runners",
+      "caption": "Ten sam pod kończy pracę. Po jego usunięciu pula może wrócić do zera."
+    },
+    "vps-repo": {
+      "live": true,
+      "label": "GitHub · repozytorium",
+      "caption": "backend/ zawiera serwer Python, frontend/ stronę i Nginx. W k8s/ uczestnicy napiszą manifesty."
+    },
+    "vps-push-output": {
+      "live": true,
+      "label": "GitHub Actions · build",
+      "caption": "W logu joba widać adres ghcr.io z digestem wyniku buildu. Czerwona ramka wskazuje opublikowaną referencję."
+    },
+    "vps-package": {
+      "live": true,
+      "label": "GitHub Packages",
+      "caption": "Zakładka Installation podaje nazwę pakietu i polecenie docker pull. Dla wdrożenia zapisujemy dokładny digest osobno dla każdego komponentu."
+    },
+    "vps-apply-backend": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Pierwszy apply utworzył Deployment backend i Service backend. W tej próbie plik zawierał rzeczywisty digest wersji A."
+    },
+    "vps-pod-conditions": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Jeden strumień kubectl: dla tego samego poda zmieniają się PHASE, STARTED i warunek Ready. Kubelet czeka na start Pythona."
+    },
+    "vps-curl-local": {
+      "live": true,
+      "label": "Docker · laptop",
+      "caption": "Lokalny kontener: http://127.0.0.1:18088/version."
+    },
+    "vps-api-curl": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Po uruchomieniu kubectl proxy odpowiedź przychodzi z backendu w K3s. W JSON widać SHA oraz nazwę poda."
+    },
+    "vps-apply-frontend": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Kubectl utworzył Deployment i Service frontendu."
+    },
+    "vps-frontend-pod": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Selektor app=frontend zwraca gotowy pod Nginx: 1/1 Running."
+    },
+    "vps-browser-backend": {
+      "live": true,
+      "label": "Przeglądarka",
+      "caption": "Karta 1: services/backend:http/proxy/version — odpowiedź JSON."
+    },
+    "vps-browser-frontend": {
+      "live": true,
+      "label": "Przeglądarka",
+      "caption": "Karta 2: services/frontend:http/proxy/ — strona A i odpowiedź API. Zachowaj końcowy ukośnik."
+    },
+    "vps-stage-a": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "BACK_A wskazuje niezmienny digest obrazu z wydania A. Kubectl potwierdza zmianę obrazu backendu."
+    },
+    "vps-stage-a-curl": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "GET przez Nginx zwraca HTTP 200, SHA A i nazwę poda. Pozostaw ten URL do dalszej obserwacji."
+    },
+    "vps-set-rolling": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "W pierwszym terminalu zmieniamy tylko obraz backendu. W drugim watch już wysyła żądania przez niezmieniony frontend."
+    },
+    "vps-watch-rolling": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Kolejne żądania do tego samego URL: o 20:21:55 odpowiedział pod A, a sekundę później pod B. Obie odpowiedzi miały HTTP 200."
+    },
+    "vps-rolling-two-pods": {
+      "live": true,
+      "label": "Headlamp",
+      "caption": "Headlamp: dwie różne nazwy podów backendu, oba 1/1. W specyfikacji Deploymentu nadal replicas: 1."
+    },
+    "vps-rolling-browser-b": {
+      "live": true,
+      "label": "Przeglądarka",
+      "caption": "W przeglądarce frontend nadal ma SHA A; jego zapytanie do backendu zwraca już SHA B."
+    },
+    "vps-frontend-b": {
+      "live": true,
+      "label": "Przeglądarka",
+      "caption": "Po zmianie obrazu frontendu nagłówek strony zmienił się z „Wydanie A na K3s” na „Wydanie B na K3s”."
+    },
+    "vps-watch-recreate": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "W strumieniu curl odpowiedź aplikacji ustępuje błędowi pośrednika, zanim pod B uzyska gotowość."
+    },
+    "vps-recreate-outage": {
+      "live": true,
+      "label": "Przeglądarka",
+      "caption": "Strona Nginx działa. W polu Backend przeglądarka pokazuje HTTP 502."
+    },
+    "vps-delete-pod": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Kubectl usuwa wskazany pod. Deployment nadal wymaga jednej repliki."
+    },
+    "vps-watch-delete": {
+      "live": true,
+      "label": "Pracownia PJATK",
+      "caption": "Watch pokazał błąd HTTP, dopóki zastępczy backend nie osiągnął gotowości."
+    },
+    "vps-read-log": {
+      "live": true,
+      "label": "GitHub Actions · read-pods",
+      "caption": "W kroku odczytu widać prawdziwe pody frontendu i backendu. Sekret repozytorium usunięto po próbie."
+    },
+    "vps-oidc-login-detal": {
+      "live": true,
+      "label": "GitHub Actions · OIDC",
+      "caption": "Krok logowania wypisał tożsamość i wynik sprawdzenia RBAC: patch we własnej przestrzeni dozwolony, w kube-system zabroniony."
+    },
+    "vps-graph": {
+      "live": true,
+      "label": "GitHub Actions",
+      "caption": "Graf przebiegu: deploy czekał na oba joby budujące obrazy."
+    },
+    "vps-deploy-log": {
+      "live": true,
+      "label": "GitHub Actions · deploy",
+      "caption": "W kroku wdrożenia widać wynik obu rolloutów oraz test wersji aplikacji."
+    },
+    "vps-izolacja-a": {
+      "live": true,
+      "label": "Headlamp · stanowisko A",
+      "caption": "Konto stanowisko-a: własne pody backendu i frontendu."
+    },
+    "vps-izolacja-b": {
+      "live": true,
+      "label": "Headlamp · stanowisko B",
+      "caption": "Konto stanowisko-b: własny pod strona-b."
+    }
+  }
+}
