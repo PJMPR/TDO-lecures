@@ -1,0 +1,6 @@
+path.suffix	services/backend:http/proxy/version
+http.code	200
+duration.ms	171
+body.component	backend
+body.git_sha	2ad5b5f267b5154a84ee1650161678333cc27d8d
+pod.alias	p1

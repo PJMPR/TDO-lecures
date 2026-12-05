@@ -1,0 +1,14 @@
+/* Układ dokumentu, nawigacja i zwijane pola pochodzą ze wspólnych stylów kursu. */
+.k3s-lab .task { border-top: 1px solid var(--line); margin-top: 2rem; }
+.k3s-lab .task > h3 { margin-top: 1.15rem; }
+.k3s-lab .solution-reveal { margin: .85rem 0; }
+.k3s-lab .hint > summary { color: var(--cyan-soft); }
+.k3s-lab .scheme img { width: 100%; max-width: 46rem; background: var(--panel); }
+.k3s-lab .frame-slot { padding-left: .85rem; border-left: 2px solid var(--line); color: var(--muted); font-size: .9rem; }
+.k3s-lab .live-frame figcaption strong { color: var(--success); }
+.k3s-lab .live-frame .screenshot-link { display: block; }
+.k3s-lab .case-figure figcaption { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .nav { flex-wrap: wrap; padding-block: .5rem; gap: .3rem .9rem; }
+  .nav-links { gap: .8rem; }
+}

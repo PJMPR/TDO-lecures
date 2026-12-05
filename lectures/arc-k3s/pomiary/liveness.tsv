@@ -1,0 +1,7 @@
+approx_utc	pod	Ready	epReady	RST	readyz	healthz
+17:32:37.154Z	p1	true	1	0	-	-
+17:32:44.179Z	p1	-	-	-	200	503
+17:32:51.142Z	p1	false	0	1	-	-
+17:33:16.884Z	p1	false	1	1	-	-
+17:33:17.819Z	p1	true	1	1	-	-
+17:33:22.943Z	p1	-	-	-	200	200

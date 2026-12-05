@@ -1,0 +1,1965 @@
+{
+  "schema": "arc-evidence/v1",
+  "entries": [
+    {
+      "id": "vps-systemd-idle",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:17:31.676Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/organizations/shihan-project/settings/actions/runner-groups/3",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:17:31.594Z",
+        "originalSha256": "2a61f841178b0d3e9d6e3a5733aa6730cea3dce7e1a05898b1799e92ab4433eb",
+        "crop": {
+          "x": 407,
+          "y": 445,
+          "width": 946,
+          "height": 170
+        },
+        "marks": [
+          [
+            48,
+            21,
+            80,
+            28
+          ],
+          [
+            48,
+            71,
+            82,
+            28
+          ],
+          [
+            48,
+            120,
+            82,
+            28
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "runner-01",
+          "runner-02",
+          "runner-03"
+        ]
+      },
+      "file": "vps-systemd-idle.png",
+      "stagedAt": "2026-12-04T20:39:00.932Z",
+      "width": 946,
+      "height": 170,
+      "bytes": 38300,
+      "sha256": "a093522df7627dc05e7abe056e47adfbb983fd50e97b06c1197727a859531d9f",
+      "addedAt": "2026-12-04T20:39:00.956Z"
+    },
+    {
+      "id": "vps-systemd-job",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:17:34.330Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/ansible-github-runners/actions/runs/47416484016/job/145333469510",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:17:34.263Z",
+        "originalSha256": "7806045ec1fe1e4d1161e566131e3b6adef0416fec45296dce90f07b53ebdeea",
+        "crop": {
+          "x": 431,
+          "y": 335,
+          "width": 309,
+          "height": 75
+        },
+        "marks": [
+          [
+            8,
+            28,
+            178,
+            18
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "runner-01",
+          "tdo-ansible-runners"
+        ]
+      },
+      "file": "vps-systemd-job.png",
+      "stagedAt": "2026-12-04T20:39:00.984Z",
+      "width": 309,
+      "height": 75,
+      "bytes": 10716,
+      "sha256": "7c23ca33b27c875bfbd707d77f76860ec363730082be1d423679daf79bb1c703",
+      "addedAt": "2026-12-04T20:39:00.999Z"
+    },
+    {
+      "id": "vps-systemd-offline",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:18:26.624Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/organizations/shihan-project/settings/actions/runner-groups/3",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:18:26.523Z",
+        "originalSha256": "4764c7f995bfe2cde066d640d1ae69a6eb253ca0bb98330806cc9111dc38b608",
+        "crop": {
+          "x": 407,
+          "y": 445,
+          "width": 946,
+          "height": 170
+        },
+        "marks": [
+          [
+            789,
+            25,
+            48,
+            22
+          ],
+          [
+            789,
+            74,
+            48,
+            22
+          ],
+          [
+            789,
+            124,
+            48,
+            22
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Offline",
+          "runner-01",
+          "runner-02",
+          "runner-03"
+        ]
+      },
+      "file": "vps-systemd-offline.png",
+      "stagedAt": "2026-12-04T20:39:01.029Z",
+      "width": 946,
+      "height": 170,
+      "bytes": 39317,
+      "sha256": "0c9ac0dd5563a4396bc9038e9a867efa47586b7462f61520ee88c9b6d90912cb",
+      "addedAt": "2026-12-04T20:39:01.044Z"
+    },
+    {
+      "id": "vps-k3s-nodes",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:15:50.901Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl get nodes"
+        ],
+        "startedAt": "2026-12-04T20:15:49.808Z",
+        "finishedAt": "2026-12-04T20:15:50.100Z",
+        "exitCode": 0,
+        "stdoutBytes": 219,
+        "stdoutSha256": "d77f57dca33e6cd09e1a44c036ebf0558e1480d6280c26aa51dd7618c41a7bd6",
+        "expected": [
+          "devops5"
+        ]
+      },
+      "file": "vps-k3s-nodes.png",
+      "stagedAt": "2026-12-04T20:39:01.068Z",
+      "width": 744,
+      "height": 193,
+      "bytes": 31858,
+      "sha256": "e224f8ec7d23ebe1653b5f88cd3c7ab692b4553d464815fe4a9528a484381575",
+      "addedAt": "2026-12-04T20:39:01.082Z"
+    },
+    {
+      "id": "vps-k3s-resources",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:15:53.276Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl get node devops3 --output 'custom-columns=NODE:.metadata.name,CPU:.status.capacity.cpu,DLA_PODOW_CPU:.status.allocatable.cpu,DLA_PODOW_RAM:.status.allocatable.memory'"
+        ],
+        "startedAt": "2026-12-04T20:15:51.382Z",
+        "finishedAt": "2026-12-04T20:15:52.618Z",
+        "exitCode": 0,
+        "stdoutBytes": 85,
+        "stdoutSha256": "a781e8e925aa83ec71fbf0cbdb64b8c8497ce606920bd6549cfe8c895449ae3f",
+        "expected": [
+          "1500m"
+        ]
+      },
+      "file": "vps-k3s-resources.png",
+      "stagedAt": "2026-12-04T20:39:01.105Z",
+      "width": 1220,
+      "height": 193,
+      "bytes": 40672,
+      "sha256": "769a7db8047f4d4018753dcdb34034505a62e97fec32b199a4b07a5e407940bf",
+      "addedAt": "2026-12-04T20:39:01.119Z"
+    },
+    {
+      "id": "vps-headlamp-filter",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:19:18.634Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:19:18.568Z",
+        "originalSha256": "aab158d832ea10045f997178bdede6846ea99b2ec7423f7616e4df6a633cb867",
+        "crop": {
+          "x": 1151,
+          "y": 86,
+          "width": 258,
+          "height": 109
+        },
+        "marks": [
+          [
+            8,
+            51,
+            242,
+            50
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Namespaces",
+          "prowadzacy"
+        ]
+      },
+      "file": "vps-headlamp-filter.png",
+      "stagedAt": "2026-12-04T20:39:01.145Z",
+      "width": 258,
+      "height": 109,
+      "bytes": 5593,
+      "sha256": "944fede292b19e9e5e18f71291087528566e284fbcef91308d169ff4d888ef3d",
+      "addedAt": "2026-12-04T20:39:01.159Z"
+    },
+    {
+      "id": "vps-headlamp-metrics",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:32:48.455Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:32:48.383Z",
+        "originalSha256": "8701a9c514174aa7d0dbb4049a9ca113129af685a2806850fb71ab2a817ea426",
+        "crop": {
+          "x": 315,
+          "y": 193,
+          "width": 682,
+          "height": 181
+        },
+        "marks": [
+          [
+            507,
+            12,
+            32,
+            28
+          ],
+          [
+            629,
+            12,
+            53,
+            28
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "CPU",
+          "Memory"
+        ]
+      },
+      "file": "vps-headlamp-metrics.png",
+      "stagedAt": "2026-12-04T20:39:01.187Z",
+      "width": 682,
+      "height": 181,
+      "bytes": 28024,
+      "sha256": "9f010010cf6ae5caddf4f1034a5aa2a33328b25e4d2fe1b6f5fc9491d80bda22",
+      "addedAt": "2026-12-04T20:39:01.201Z"
+    },
+    {
+      "id": "vps-helm-controller",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:16:08.678Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "helm upgrade --install tdo-arc-controller \"$CHARTS/gha-runner-scale-set-controller-0.15.1.tgz\" --namespace arc-system --values \"$VALUES/controller.yml\" --wait --timeout 2m"
+        ],
+        "startedAt": "2026-12-04T20:15:49.816Z",
+        "finishedAt": "2026-12-04T20:16:07.959Z",
+        "exitCode": 0,
+        "stdoutBytes": 304,
+        "stdoutSha256": "2afe0ad7b9c2a9ce12711e97a751893b149746eeaccf85099e999bde48376409",
+        "expected": [
+          "STATUS: deployed"
+        ],
+        "markup": {
+          "originalSha256": "e136a19b88e12cf7efc0ffc6d258912d6543b8772069e2008fc3c6e29d788ee6",
+          "rects": [
+            [
+              84,
+              147,
+              116,
+              24
+            ],
+            [
+              122,
+              204,
+              107,
+              30
+            ]
+          ]
+        }
+      },
+      "file": "vps-helm-controller.png",
+      "stagedAt": "2026-12-04T20:39:01.848Z",
+      "width": 1220,
+      "height": 425,
+      "bytes": 106546,
+      "sha256": "f494f246aa96b7bbef2556765d5ec3ab566783e4fd7cdfa52086b826c63b6040",
+      "addedAt": "2026-12-04T20:39:01.865Z"
+    },
+    {
+      "id": "vps-helm-runners",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:16:13.575Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "helm upgrade --install tdo-arc \"$CHARTS/gha-runner-scale-set-0.15.1.tgz\" --namespace arc-runners --values \"$VALUES/runners.yml\" --wait --timeout 2m"
+        ],
+        "startedAt": "2026-12-04T20:16:08.764Z",
+        "finishedAt": "2026-12-04T20:16:12.902Z",
+        "exitCode": 0,
+        "stdoutBytes": 261,
+        "stdoutSha256": "a012a02e6d5d0dea75754f425b7d6d55c88f3a2c818bd6d24b2b986843acfaba",
+        "expected": [
+          "STATUS: deployed"
+        ],
+        "markup": {
+          "originalSha256": "dd17e3c6b77d29f715c8f9add41d0e77a2ce91744cf59d8465501bfeb570058f",
+          "rects": [
+            [
+              84,
+              147,
+              116,
+              24
+            ],
+            [
+              122,
+              204,
+              107,
+              30
+            ]
+          ]
+        }
+      },
+      "file": "vps-helm-runners.png",
+      "stagedAt": "2026-12-04T20:39:02.408Z",
+      "width": 1220,
+      "height": 425,
+      "bytes": 91858,
+      "sha256": "f2cda605bc71632e8e8bd2e294eba2103ecf1ce72a9ea500906569f1c85b36e9",
+      "addedAt": "2026-12-04T20:39:02.430Z"
+    },
+    {
+      "id": "vps-arc-listener",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:18:30.384Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:18:30.313Z",
+        "originalSha256": "3625455fd91efdf1cee991bb5c27db210c19d14e2766792a4efcca05ae138723",
+        "crop": {
+          "x": 327,
+          "y": 240,
+          "width": 694,
+          "height": 44
+        },
+        "marks": [
+          [
+            4,
+            9,
+            175,
+            25
+          ],
+          [
+            614,
+            4,
+            75,
+            35
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "tdo-arc-65dd8579-listener",
+          "Running"
+        ]
+      },
+      "file": "vps-arc-listener.png",
+      "stagedAt": "2026-12-04T20:39:02.458Z",
+      "width": 694,
+      "height": 44,
+      "bytes": 7047,
+      "sha256": "d936a9c4eed5cf4e9bee286437186f80c632852d794df5af0b63949b57a59d61",
+      "addedAt": "2026-12-04T20:39:02.473Z"
+    },
+    {
+      "id": "vps-arc-empty",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:28:50.321Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:28:50.256Z",
+        "originalSha256": "29b160ad6fcb78f40f17878abadfb400f2b6aa7ac5edd0e843aef2b080677d32",
+        "crop": {
+          "x": 287,
+          "y": 88,
+          "width": 1106,
+          "height": 109
+        },
+        "marks": [
+          [
+            8,
+            73,
+            1090,
+            28
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "arc-runners",
+          "No"
+        ]
+      },
+      "file": "vps-arc-empty.png",
+      "stagedAt": "2026-12-04T20:39:02.501Z",
+      "width": 1106,
+      "height": 109,
+      "bytes": 9260,
+      "sha256": "9bbd529f4b217bb25ca90c3749ce8d2cfedb23806f66f5249e47a0651f414d1f",
+      "addedAt": "2026-12-04T20:39:02.515Z"
+    },
+    {
+      "id": "vps-arc-setup",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:28:58.261Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:28:58.177Z",
+        "originalSha256": "4160b7542eec3211e8358d236afd60e3c0e35bb22a90c50cd94aec73e8bab026",
+        "crop": {
+          "x": 323,
+          "y": 228,
+          "width": 724,
+          "height": 69
+        },
+        "marks": [
+          [
+            8,
+            21,
+            141,
+            25
+          ],
+          [
+            543,
+            8,
+            87,
+            52
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "tdo-arc-runner-vptd8"
+        ]
+      },
+      "file": "vps-arc-setup.png",
+      "stagedAt": "2026-12-04T20:39:02.589Z",
+      "width": 724,
+      "height": 69,
+      "bytes": 6619,
+      "sha256": "f9d2836bfe59e2d4406eb36e51b72531b08b9d5041f3785b2ae102d9057dbf94",
+      "addedAt": "2026-12-04T20:39:02.605Z"
+    },
+    {
+      "id": "vps-arc-ready",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:29:06.391Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:29:06.337Z",
+        "originalSha256": "4c810baa146b849fe73f00830b49c0e451016eb0b66d64d28ce049c3c3314da5",
+        "crop": {
+          "x": 323,
+          "y": 228,
+          "width": 684,
+          "height": 69
+        },
+        "marks": [
+          [
+            8,
+            21,
+            141,
+            25
+          ],
+          [
+            478,
+            8,
+            87,
+            52
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "tdo-arc-runner-vptd8",
+          "Ready"
+        ]
+      },
+      "file": "vps-arc-ready.png",
+      "stagedAt": "2026-12-04T20:39:02.630Z",
+      "width": 684,
+      "height": 69,
+      "bytes": 6669,
+      "sha256": "f2b56093350fa03c2f588cb7873c0674cfccccf48b7aec7afbd27bd436321dfc",
+      "addedAt": "2026-12-04T20:39:02.645Z"
+    },
+    {
+      "id": "vps-arc-finished",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:30:35.069Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47419010872/job/145342310232",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:30:34.758Z",
+        "originalSha256": "a2050bf9cfa5cd8042b82b36520c4aa179707690f1f8b5f57b7d6d84738be7a5",
+        "crop": {
+          "x": 367,
+          "y": 239,
+          "width": 1054,
+          "height": 142
+        },
+        "marks": [
+          [
+            16,
+            8,
+            664,
+            22
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "succeeded",
+          "Znajdź ten pod"
+        ]
+      },
+      "file": "vps-arc-finished.png",
+      "stagedAt": "2026-12-04T20:39:02.713Z",
+      "width": 1054,
+      "height": 142,
+      "bytes": 14403,
+      "sha256": "35f23101371949b7f9ac5e45fdeeeaaad83557f787a1527ed8c3e75f5b4e875d",
+      "addedAt": "2026-12-04T20:39:02.727Z"
+    },
+    {
+      "id": "vps-arc-terminating",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:30:33.936Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:30:33.880Z",
+        "originalSha256": "563eb684bcaa755efee89fd664eb58e589cf53c05eb8b2d2ee55bafb3ca1a807",
+        "crop": {
+          "x": 323,
+          "y": 236,
+          "width": 659,
+          "height": 52
+        },
+        "marks": [
+          [
+            553,
+            8,
+            98,
+            35
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "tdo-arc-runner-vptd8",
+          "Terminating"
+        ]
+      },
+      "file": "vps-arc-terminating.png",
+      "stagedAt": "2026-12-04T20:39:02.752Z",
+      "width": 659,
+      "height": 52,
+      "bytes": 6571,
+      "sha256": "59f6e97f68bd0067bce4874e241342a8cf8752acf07a9cecaec96f84ef667b3a",
+      "addedAt": "2026-12-04T20:39:02.766Z"
+    },
+    {
+      "id": "vps-repo",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:31:04.537Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-starter",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:31:04.434Z",
+        "originalSha256": "bb3a9d73ebc81f82873426bc4f53d4fec2a7b1de1b63233714f58e22459dcee6",
+        "crop": {
+          "x": 103,
+          "y": 353,
+          "width": 381,
+          "height": 183
+        },
+        "marks": [
+          [
+            50,
+            60,
+            60,
+            21
+          ],
+          [
+            50,
+            101,
+            60,
+            21
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "backend",
+          "frontend",
+          "k8s"
+        ]
+      },
+      "file": "vps-repo.png",
+      "stagedAt": "2026-12-04T20:39:02.791Z",
+      "width": 381,
+      "height": 183,
+      "bytes": 5618,
+      "sha256": "57a6301126f75c15883b4b04097499c70d655c539d05bdf7807d24da46ccdbd7",
+      "addedAt": "2026-12-04T20:39:02.808Z"
+    },
+    {
+      "id": "vps-package",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:24:50.917Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/pkgs/container/tdo-arc-k3s-demo-backend",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:24:50.851Z",
+        "originalSha256": "8d3e18cf6c81ae6dc8a0207f2ceea009de1f9da27ae9e46b0f7e7fff74f12c35",
+        "crop": {
+          "x": 220,
+          "y": 298,
+          "width": 747,
+          "height": 221
+        },
+        "marks": [
+          [
+            33,
+            120,
+            681,
+            52
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "docker pull",
+          "tdo-arc-k3s-demo-backend"
+        ]
+      },
+      "file": "vps-package.png",
+      "stagedAt": "2026-12-04T20:39:02.879Z",
+      "width": 747,
+      "height": 221,
+      "bytes": 26724,
+      "sha256": "6d016e08039edd22e4170371c207fd9c80bb036d3e89c3fa6d54e8ed25a2a73b",
+      "addedAt": "2026-12-04T20:39:02.893Z"
+    },
+    {
+      "id": "vps-apply-backend",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:19:13.860Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" apply --filename k8s/backend-deployment.yaml --filename k8s/backend-service.yaml"
+        ],
+        "startedAt": "2026-12-04T20:19:12.446Z",
+        "finishedAt": "2026-12-04T20:19:13.187Z",
+        "exitCode": 0,
+        "stdoutBytes": 56,
+        "stdoutSha256": "d6269d8fe2fc35159041a2025e608d1a88932a61e5e4025d8fd3e2fbb2b5afaf"
+      },
+      "file": "vps-apply-backend.png",
+      "stagedAt": "2026-12-04T20:39:02.917Z",
+      "width": 1220,
+      "height": 164,
+      "bytes": 26870,
+      "sha256": "7ca761af70c3f48bd16676eae055b8c009dbe8e56f90d10add5d6f13260bf994",
+      "addedAt": "2026-12-04T20:39:02.931Z"
+    },
+    {
+      "id": "vps-pod-conditions",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:19:49.847Z",
+      "source": {
+        "method": "terminal-session",
+        "command": "kubectl --namespace \"$NS\" get pods --selector app=backend --watch --output 'custom-columns=POD:.metadata.name,PHASE:.status.phase,STARTED:.status.containerStatuses[0].started,READY:.status.conditions[?(@.type==\"Ready\")].status'",
+        "startedAt": "2026-12-04T20:19:12.445Z",
+        "finishedAt": "2026-12-04T20:19:49.005Z",
+        "outputSha256": "e3085c30d944262a3e312e62e978159d91dbe4ce6c91549394c23dfd56baefbf",
+        "scope": "pracownia",
+        "markup": {
+          "originalSha256": "8664e5ac4aae36e9d7fa93ecb48f5bc73bc444fe07c1ee06581f38d5a32ee5cb",
+          "rects": [
+            [
+              489,
+              204,
+              69,
+              26
+            ],
+            [
+              614,
+              350,
+              58,
+              25
+            ]
+          ]
+        }
+      },
+      "file": "vps-pod-conditions.png",
+      "stagedAt": "2026-12-04T20:39:03.696Z",
+      "width": 1220,
+      "height": 396,
+      "bytes": 150437,
+      "sha256": "26544c461f9c0e1ff99bc692be4584494d628c628ecb83b9e9ca23ba8e509ef1",
+      "addedAt": "2026-12-04T20:39:03.712Z"
+    },
+    {
+      "id": "vps-curl-local",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:21:58.839Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "curl --silent --show-error http://127.0.0.1:18088/version"
+        ],
+        "startedAt": "2026-12-04T20:21:58.023Z",
+        "finishedAt": "2026-12-04T20:21:58.065Z",
+        "exitCode": 0,
+        "stdoutBytes": 108,
+        "stdoutSha256": "032126b6c5b40044410eed9e27522a3a1e254e1f008bcccc49cb7ef7445e4e55",
+        "expected": [
+          "e7f8af392430f00273cc2af28e788d2f973ebd7c"
+        ]
+      },
+      "file": "vps-curl-local.png",
+      "stagedAt": "2026-12-04T20:39:03.733Z",
+      "width": 1220,
+      "height": 135,
+      "bytes": 26102,
+      "sha256": "961efdda34900821268d018fe1657e1afc051c39bf8c853f564faf0485c853f2",
+      "addedAt": "2026-12-04T20:39:03.748Z"
+    },
+    {
+      "id": "vps-api-curl",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:19:50.980Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "curl --silent --show-error --write-out \"\\nHTTP %{http_code}\\n\" \"$BACK_URL\""
+        ],
+        "startedAt": "2026-12-04T20:19:49.938Z",
+        "finishedAt": "2026-12-04T20:19:50.323Z",
+        "exitCode": 0,
+        "stdoutBytes": 130,
+        "stdoutSha256": "f9e73506ab704416297bc8466ed11bfc5a0c20f5a47cd105c5bb08552bb428e0",
+        "expected": [
+          "e7f8af392430f00273cc2af28e788d2f973ebd7c"
+        ]
+      },
+      "file": "vps-api-curl.png",
+      "stagedAt": "2026-12-04T20:39:03.770Z",
+      "width": 1220,
+      "height": 193,
+      "bytes": 31853,
+      "sha256": "14f0c3b52553d4220490f7ec1a70c18e841adfd7f12b3b0d3071c5fa0d030c41",
+      "addedAt": "2026-12-04T20:39:03.786Z"
+    },
+    {
+      "id": "vps-apply-frontend",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:19:52.763Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" apply --filename k8s/frontend-deployment.yaml --filename k8s/frontend-service.yaml"
+        ],
+        "startedAt": "2026-12-04T20:19:51.346Z",
+        "finishedAt": "2026-12-04T20:19:52.078Z",
+        "exitCode": 0,
+        "stdoutBytes": 58,
+        "stdoutSha256": "260f97dfff18dc23ea13f96a61897c0e918c6a6ac3d5592e17b86c21952a9639"
+      },
+      "file": "vps-apply-frontend.png",
+      "stagedAt": "2026-12-04T20:39:03.807Z",
+      "width": 1220,
+      "height": 164,
+      "bytes": 26744,
+      "sha256": "2d8200064008f2db780fdaf6ebf33dbffea6cf8ce853c5be003ad29a334312d2",
+      "addedAt": "2026-12-04T20:39:03.822Z"
+    },
+    {
+      "id": "vps-frontend-pod",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:19:57.555Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" get pods --selector app=frontend"
+        ],
+        "startedAt": "2026-12-04T20:19:56.668Z",
+        "finishedAt": "2026-12-04T20:19:56.897Z",
+        "exitCode": 0,
+        "stdoutBytes": 119,
+        "stdoutSha256": "435689dc00d867e1b9713721af9dd605bdbeb6de389129edc2e1442e4953d5dc",
+        "expected": [
+          "Running"
+        ]
+      },
+      "file": "vps-frontend-pod.png",
+      "stagedAt": "2026-12-04T20:39:03.845Z",
+      "width": 807,
+      "height": 135,
+      "bytes": 21915,
+      "sha256": "d0197fa61dd1c20f6f0b6becb5326cd949a37cf41a7cbb6deeec20aa3cfcef07",
+      "addedAt": "2026-12-04T20:39:03.858Z"
+    },
+    {
+      "id": "vps-browser-backend",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:35:15.561Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18092/api/v1/namespaces/stanowisko-a/services/backend:http/proxy/version",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:35:15.527Z",
+        "originalSha256": "f15c3a40c032b0e348c6f76dc925c52843c430362e263745ae4ddf4e35689ba4",
+        "crop": {
+          "x": 0,
+          "y": 7,
+          "width": 830,
+          "height": 62
+        },
+        "marks": [],
+        "viewport": [
+          830,
+          520
+        ],
+        "expected": [
+          "git_sha",
+          "e7f8af392430f00273cc2af28e788d2f973ebd7c"
+        ]
+      },
+      "file": "vps-browser-backend.png",
+      "stagedAt": "2026-12-04T20:39:03.883Z",
+      "width": 830,
+      "height": 62,
+      "bytes": 19524,
+      "sha256": "f15c3a40c032b0e348c6f76dc925c52843c430362e263745ae4ddf4e35689ba4",
+      "addedAt": "2026-12-04T20:39:03.902Z"
+    },
+    {
+      "id": "vps-browser-frontend",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:19:58.652Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18092/api/v1/namespaces/stanowisko-a/services/frontend:http/proxy/",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:19:58.591Z",
+        "originalSha256": "838fa9e84979f8a40a17c8df7a116c935eb222f032f7f025ab1575c4fd62b443",
+        "crop": {
+          "x": 246,
+          "y": 86,
+          "width": 948,
+          "height": 189
+        },
+        "marks": [
+          [
+            143,
+            100,
+            465,
+            26
+          ],
+          [
+            91,
+            149,
+            711,
+            27
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Wydanie A",
+          "e7f8af392430f00273cc2af28e788d2f973ebd7c"
+        ]
+      },
+      "file": "vps-browser-frontend.png",
+      "stagedAt": "2026-12-04T20:39:03.935Z",
+      "width": 948,
+      "height": 189,
+      "bytes": 45299,
+      "sha256": "80521b8e615e213e5af20f7cdba0ffada9da3c6ac04d75ec0e35ad1f49817e9b",
+      "addedAt": "2026-12-04T20:39:03.958Z"
+    },
+    {
+      "id": "vps-stage-a",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:30:13.259Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" set image deployment/backend backend=\"$BACK_A\""
+        ],
+        "startedAt": "2026-12-04T20:30:12.046Z",
+        "finishedAt": "2026-12-04T20:30:12.338Z",
+        "exitCode": 0,
+        "stdoutBytes": 38,
+        "stdoutSha256": "eeb7b51a87ba33eb540dd6f3dcfaf2913f9ee92fad2491d97a34774f033f3fb2",
+        "expected": [
+          "image updated"
+        ]
+      },
+      "file": "vps-stage-a.png",
+      "stagedAt": "2026-12-04T20:39:03.982Z",
+      "width": 984,
+      "height": 106,
+      "bytes": 18988,
+      "sha256": "9117165df0d45231c029aec4b2d02dbf95ecc76bbd19955d1620dd3cbf52d50e",
+      "addedAt": "2026-12-04T20:39:03.997Z"
+    },
+    {
+      "id": "vps-stage-a-curl",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:30:48.959Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "curl --silent --show-error --write-out \"\\nHTTP %{http_code}\\n\" \"$URL\""
+        ],
+        "startedAt": "2026-12-04T20:30:48.093Z",
+        "finishedAt": "2026-12-04T20:30:48.313Z",
+        "exitCode": 0,
+        "stdoutBytes": 130,
+        "stdoutSha256": "8c0b01a96df51a5645e709a16ce673139345793feaec1c5e5c621482084d584b",
+        "expected": [
+          "e7f8af392430f00273cc2af28e788d2f973ebd7c"
+        ]
+      },
+      "file": "vps-stage-a-curl.png",
+      "stagedAt": "2026-12-04T20:39:04.019Z",
+      "width": 1220,
+      "height": 193,
+      "bytes": 31299,
+      "sha256": "b6e9d5abb77e553657bd5bebe421bb8d85cfcd317a8e03f68a073b8bced9f77f",
+      "addedAt": "2026-12-04T20:39:04.034Z"
+    },
+    {
+      "id": "vps-set-rolling",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:21:31.427Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" set image deployment/backend backend=\"$BACK_B\""
+        ],
+        "startedAt": "2026-12-04T20:21:30.049Z",
+        "finishedAt": "2026-12-04T20:21:30.459Z",
+        "exitCode": 0,
+        "stdoutBytes": 38,
+        "stdoutSha256": "eeb7b51a87ba33eb540dd6f3dcfaf2913f9ee92fad2491d97a34774f033f3fb2"
+      },
+      "file": "vps-set-rolling.png",
+      "stagedAt": "2026-12-04T20:39:04.056Z",
+      "width": 984,
+      "height": 106,
+      "bytes": 18937,
+      "sha256": "0bb76a00b146869150e3e3647244e7a5a7f21fd68fbdc550c9599ead420efa11",
+      "addedAt": "2026-12-04T20:39:04.071Z"
+    },
+    {
+      "id": "vps-watch-rolling",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:22:08.856Z",
+      "source": {
+        "method": "terminal-session",
+        "command": "watch --follow --interval 1 --no-title '{ date --utc +%T; curl --silent --show-error --max-time 2 --write-out \"\\nHTTP %{http_code}\\n\" \"$URL\"; } | tee --append \"$LOG\"'",
+        "startedAt": "2026-12-04T20:21:27.317Z",
+        "finishedAt": "2026-12-04T20:22:08.206Z",
+        "outputSha256": "37aa29ffb3ff836d3b8e2c59dcc56525be8164d1e6809e740518e5058cdd916b",
+        "scope": "pracownia",
+        "markup": {
+          "originalSha256": "3416a3d71e689256a05b3233acf45c2136807494f6f2981346d451030ed0208e",
+          "rects": [
+            [
+              477,
+              118,
+              545,
+              28
+            ],
+            [
+              477,
+              263,
+              545,
+              28
+            ]
+          ]
+        }
+      },
+      "file": "vps-watch-rolling.png",
+      "stagedAt": "2026-12-04T20:39:04.642Z",
+      "width": 1220,
+      "height": 396,
+      "bytes": 104657,
+      "sha256": "d1e520323d87b6098afd2fd6f805c63aa6796251dca7dcf0e2828bf9cd320c40",
+      "addedAt": "2026-12-04T20:39:04.659Z"
+    },
+    {
+      "id": "vps-rolling-two-pods",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:21:55.950Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:21:55.880Z",
+        "originalSha256": "a5089ff4a05cfc37a76c372111db094e3252f80d26a01de7f592fc74802119af",
+        "crop": {
+          "x": 323,
+          "y": 236,
+          "width": 465,
+          "height": 220
+        },
+        "marks": [
+          [
+            8,
+            8,
+            68,
+            65
+          ],
+          [
+            8,
+            162,
+            68,
+            58
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "backend",
+          "1/1"
+        ]
+      },
+      "file": "vps-rolling-two-pods.png",
+      "stagedAt": "2026-12-04T20:39:04.688Z",
+      "width": 465,
+      "height": 220,
+      "bytes": 22753,
+      "sha256": "269986c10258f9ba0e8805f5ddb2ca5d4a178f2fbde17b42b5dd6b2216eb5125",
+      "addedAt": "2026-12-04T20:39:04.702Z"
+    },
+    {
+      "id": "vps-rolling-browser-b",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:22:06.379Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18092/api/v1/namespaces/stanowisko-a/services/frontend:http/proxy/",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:22:06.327Z",
+        "originalSha256": "377da8a5b878a73117ccdc1c7469d6e3587e33fdbba13165e952f7a094654974",
+        "crop": {
+          "x": 246,
+          "y": 86,
+          "width": 948,
+          "height": 189
+        },
+        "marks": [
+          [
+            91,
+            149,
+            731,
+            27
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "5c318ab182dc77c33acdca6318fab46a14efc36f"
+        ]
+      },
+      "file": "vps-rolling-browser-b.png",
+      "stagedAt": "2026-12-04T20:39:04.732Z",
+      "width": 948,
+      "height": 189,
+      "bytes": 45703,
+      "sha256": "fd6c0d297e511413f0c29efbad881878dba3cb38e72f3f0d4dcb6e3289dd6b4e",
+      "addedAt": "2026-12-04T20:39:04.748Z"
+    },
+    {
+      "id": "vps-frontend-b",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:31:29.552Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18092/api/v1/namespaces/stanowisko-a/services/frontend:http/proxy/",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:31:29.470Z",
+        "originalSha256": "36cedc85fac90f2e2fb9ffcdb060ce1c0f204bcbdfe5d8cf787c75050ae80356",
+        "crop": {
+          "x": 246,
+          "y": 86,
+          "width": 948,
+          "height": 189
+        },
+        "marks": [
+          [
+            8,
+            8,
+            932,
+            66
+          ],
+          [
+            143,
+            100,
+            465,
+            26
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Wydanie B",
+          "5c318ab182dc77c33acdca6318fab46a14efc36f"
+        ]
+      },
+      "file": "vps-frontend-b.png",
+      "stagedAt": "2026-12-04T20:39:04.779Z",
+      "width": 948,
+      "height": 189,
+      "bytes": 45578,
+      "sha256": "5b545f15286c5744bf9d55a10bdc212e2f844c157d4a99f47c31b8e2efde9021",
+      "addedAt": "2026-12-04T20:39:04.793Z"
+    },
+    {
+      "id": "vps-watch-recreate",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:24:05.671Z",
+      "source": {
+        "method": "terminal-session",
+        "command": "watch --follow --interval 1 --no-title '{ date --utc +%T; curl --silent --show-error --max-time 2 --write-out \"\\nHTTP %{http_code}\\n\" \"$URL\"; } | tee --append \"$LOG\"'",
+        "startedAt": "2026-12-04T20:22:53.819Z",
+        "finishedAt": "2026-12-04T20:23:36.636Z",
+        "outputSha256": "54a330961771fc4386e589d376ad530134dcbf132aafa07453b5b7f9aee591bb",
+        "scope": "pracownia",
+        "markup": {
+          "originalSha256": "1142c1d70ad39a61f24cf916f5494ee872d04cc3c0742ad0bcbc0d29241dad36",
+          "rects": [
+            [
+              84,
+              495,
+              44,
+              25
+            ]
+          ]
+        }
+      },
+      "file": "vps-watch-recreate.png",
+      "stagedAt": "2026-12-04T20:39:05.418Z",
+      "width": 1220,
+      "height": 541,
+      "bytes": 112500,
+      "sha256": "8d5b7a4c21455d705c635bdea97bed66bb6f3411d404695c27e8db082b07a952",
+      "addedAt": "2026-12-04T20:39:05.435Z"
+    },
+    {
+      "id": "vps-recreate-outage",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:22:57.984Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18092/api/v1/namespaces/stanowisko-a/services/frontend:http/proxy/",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:22:57.927Z",
+        "originalSha256": "aceba9224f6ad8a1474d6c0fd6d26f82a51566a7b968779465bccccb8f837f32",
+        "crop": {
+          "x": 246,
+          "y": 86,
+          "width": 948,
+          "height": 189
+        },
+        "marks": [
+          [
+            91,
+            149,
+            285,
+            27
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Backend niedostępny",
+          "HTTP 50"
+        ]
+      },
+      "file": "vps-recreate-outage.png",
+      "stagedAt": "2026-12-04T20:39:05.466Z",
+      "width": 948,
+      "height": 189,
+      "bytes": 31864,
+      "sha256": "0247c47031f5ab0db946a15549adb37846104c95ec6ccb50e04ea66df9c60799",
+      "addedAt": "2026-12-04T20:39:05.481Z"
+    },
+    {
+      "id": "vps-delete-pod",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:24:52.864Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" delete pod \"$POD\" --wait=false"
+        ],
+        "startedAt": "2026-12-04T20:24:51.888Z",
+        "finishedAt": "2026-12-04T20:24:52.156Z",
+        "exitCode": 0,
+        "stdoutBytes": 67,
+        "stdoutSha256": "8c914e104975417f691e52afeb67904f3e3cc7c05ceeb1e70d08ed48e087f063"
+      },
+      "file": "vps-delete-pod.png",
+      "stagedAt": "2026-12-04T20:39:05.506Z",
+      "width": 883,
+      "height": 106,
+      "bytes": 19969,
+      "sha256": "7f168d948297f0c8fe5780f8dc852e3d4f4b8036f0aaf3aa447477ac7c89f0bd",
+      "addedAt": "2026-12-04T20:39:05.522Z"
+    },
+    {
+      "id": "vps-watch-delete",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:25:30.766Z",
+      "source": {
+        "method": "terminal-session",
+        "command": "watch --follow --interval 1 --no-title '{ date --utc +%T; curl --silent --show-error --max-time 2 --write-out \"\\nHTTP %{http_code}\\n\" \"$URL\"; } | tee --append \"$LOG\"'",
+        "startedAt": "2026-12-04T20:24:49.012Z",
+        "finishedAt": "2026-12-04T20:25:29.961Z",
+        "outputSha256": "755a91f2ef932001bdcc75dffe96846bbd18abb21e44dfbe3dc9cb7bd8017da9",
+        "scope": "pracownia",
+        "markup": {
+          "originalSha256": "06b3751e885ebc99e9715b86db57e4a7783b07ee0734fbf26aad7f371f16e346",
+          "rects": [
+            [
+              84,
+              495,
+              44,
+              25
+            ]
+          ]
+        }
+      },
+      "file": "vps-watch-delete.png",
+      "stagedAt": "2026-12-04T20:39:06.126Z",
+      "width": 1220,
+      "height": 541,
+      "bytes": 112425,
+      "sha256": "f64e93cd902e1ee2202d9d2404d6b9a173b0856518c2505cae18193fba04cd33",
+      "addedAt": "2026-12-04T20:39:06.142Z"
+    },
+    {
+      "id": "vps-read-log",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:32:16.392Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47419390562/job/145343618606",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:32:16.326Z",
+        "originalSha256": "5289a3c36ff30e522bb33212fb1bf07a0c596db7f3f8aa4316df0c30449b0fb8",
+        "crop": {
+          "x": 431,
+          "y": 512,
+          "width": 978,
+          "height": 75
+        },
+        "marks": [
+          [
+            8,
+            25,
+            962,
+            24
+          ],
+          [
+            8,
+            48,
+            438,
+            18
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "1/1",
+          "Running"
+        ]
+      },
+      "file": "vps-read-log.png",
+      "stagedAt": "2026-12-04T20:39:06.167Z",
+      "width": 978,
+      "height": 75,
+      "bytes": 19192,
+      "sha256": "8666e12ff01e8dd57e99a783ca6d7c19674a680d19a125f52c1f27f9549907b4",
+      "addedAt": "2026-12-04T20:39:06.181Z"
+    },
+    {
+      "id": "vps-graph",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:24:52.320Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47417134729",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:24:51.714Z",
+        "originalSha256": "26d8ea5abd1a0b64d9d31add80418a30be8c1549fa32e5f24cc129f0019983f5",
+        "crop": {
+          "x": 350,
+          "y": 320,
+          "width": 1076,
+          "height": 319
+        },
+        "marks": [
+          [
+            414,
+            140,
+            49,
+            24
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "deploy",
+          "build"
+        ]
+      },
+      "file": "vps-graph.png",
+      "stagedAt": "2026-12-04T20:39:06.259Z",
+      "width": 1076,
+      "height": 319,
+      "bytes": 15500,
+      "sha256": "0ef1bffc39c812eaa1a0fd4feb286e0a9bacffd4a0879c3904b108043785f0dd",
+      "addedAt": "2026-12-04T20:39:06.275Z"
+    },
+    {
+      "id": "vps-deploy-log",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:32:14.653Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47417134729/job/145336171734",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:32:14.582Z",
+        "originalSha256": "5eb739c089693d3ba41ad59a554a670328ca8065d3d9ec912ce70786fd882f6d",
+        "crop": {
+          "x": 431,
+          "y": 631,
+          "width": 978,
+          "height": 158
+        },
+        "marks": [
+          [
+            8,
+            8,
+            322,
+            18
+          ],
+          [
+            8,
+            28,
+            330,
+            18
+          ],
+          [
+            8,
+            125,
+            962,
+            24
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "successfully rolled out",
+          "HTTP: oba komponenty"
+        ]
+      },
+      "file": "vps-deploy-log.png",
+      "stagedAt": "2026-12-04T20:39:06.306Z",
+      "width": 978,
+      "height": 158,
+      "bytes": 95174,
+      "sha256": "33c89c9c7b42b934b00eb26aba6acf8c4738c0a511008688b0a7eafcb4b04a92",
+      "addedAt": "2026-12-04T20:39:06.320Z"
+    },
+    {
+      "id": "vps-izolacja-a",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:21:28.629Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:21:28.570Z",
+        "originalSha256": "fc108a2903404425fb3d5ad3867b3ca70f07d4b7097130ffcc4a8ba3893c4310",
+        "crop": {
+          "x": 323,
+          "y": 236,
+          "width": 465,
+          "height": 143
+        },
+        "marks": [
+          [
+            87,
+            28,
+            87,
+            25
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "stanowisko-a"
+        ]
+      },
+      "file": "vps-izolacja-a.png",
+      "stagedAt": "2026-12-04T20:39:06.350Z",
+      "width": 465,
+      "height": 143,
+      "bytes": 14856,
+      "sha256": "1796e5cc5804e98dbd9488ca84f8bd5fc26515e67d0b073876feab2d646e6a88",
+      "addedAt": "2026-12-04T20:39:06.366Z"
+    },
+    {
+      "id": "vps-izolacja-b",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:21:36.901Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18091/c/main/pods",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:21:36.843Z",
+        "originalSha256": "dddafe0dcd6846793ac2beedad63ac38a0652cebcdb54bc1d1ae910a1d592a5e",
+        "crop": {
+          "x": 323,
+          "y": 236,
+          "width": 468,
+          "height": 81
+        },
+        "marks": [
+          [
+            90,
+            28,
+            88,
+            25
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "stanowisko-b"
+        ]
+      },
+      "file": "vps-izolacja-b.png",
+      "stagedAt": "2026-12-04T20:39:06.389Z",
+      "width": 468,
+      "height": 81,
+      "bytes": 7924,
+      "sha256": "980b97734be74cf5ed44d1a793d98b60aa352d892060d1fea8acce40ecd57d43",
+      "addedAt": "2026-12-04T20:39:06.405Z"
+    },
+    {
+      "id": "vps-rbac-a",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:21:30.360Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$CUDZY_NS\" auth can-i list pods"
+        ],
+        "startedAt": "2026-12-04T20:21:28.644Z",
+        "finishedAt": "2026-12-04T20:21:28.972Z",
+        "exitCode": 1,
+        "stdoutBytes": 3,
+        "stdoutSha256": "564739ea8fa5926d4fa5c9734fed462061960a22e6b8d5c06e94969d97891bf2",
+        "expected": [
+          "no"
+        ]
+      },
+      "file": "vps-rbac-a.png",
+      "stagedAt": "2026-12-04T20:39:06.430Z",
+      "width": 731,
+      "height": 106,
+      "bytes": 10041,
+      "sha256": "142c886c1bf3513ea5f6d9e9c39325abba7305a38c3cd44da9f9172f04b64979",
+      "addedAt": "2026-12-04T20:39:06.445Z"
+    },
+    {
+      "id": "vps-rbac-b",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:21:38.004Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$CUDZY_NS\" auth can-i list pods"
+        ],
+        "startedAt": "2026-12-04T20:21:36.908Z",
+        "finishedAt": "2026-12-04T20:21:37.301Z",
+        "exitCode": 1,
+        "stdoutBytes": 3,
+        "stdoutSha256": "564739ea8fa5926d4fa5c9734fed462061960a22e6b8d5c06e94969d97891bf2",
+        "expected": [
+          "no"
+        ]
+      },
+      "file": "vps-rbac-b.png",
+      "stagedAt": "2026-12-04T20:39:06.470Z",
+      "width": 731,
+      "height": 106,
+      "bytes": 10041,
+      "sha256": "142c886c1bf3513ea5f6d9e9c39325abba7305a38c3cd44da9f9172f04b64979",
+      "addedAt": "2026-12-04T20:39:06.486Z"
+    },
+    {
+      "id": "vps-ci-browser",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:33:44.972Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18094/api/v1/namespaces/prowadzacy/services/frontend:http/proxy/",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:33:44.913Z",
+        "originalSha256": "e76a74e4fb115b1337dc7136a45137ecde7ceede5ebc915449a17316b8b02958",
+        "crop": {
+          "x": 246,
+          "y": 86,
+          "width": 948,
+          "height": 189
+        },
+        "marks": [
+          [
+            143,
+            100,
+            465,
+            26
+          ],
+          [
+            91,
+            149,
+            721,
+            27
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "5c318ab182dc77c33acdca6318fab46a14efc36f"
+        ]
+      },
+      "file": "vps-ci-browser.png",
+      "stagedAt": "2026-12-04T20:39:06.517Z",
+      "width": 948,
+      "height": 189,
+      "bytes": 44922,
+      "sha256": "dc3a8f7b6895b0dbc5c8e50a2dd21b266d9c98560c6720bd68d09ef22506b018",
+      "addedAt": "2026-12-04T20:39:06.533Z"
+    },
+    {
+      "id": "vps-readiness",
+      "kind": "terminal",
+      "capturedAt": "2026-12-04T20:34:27.537Z",
+      "source": {
+        "method": "command-stdout",
+        "argv": [
+          "bash",
+          "-o",
+          "pipefail",
+          "-c",
+          "kubectl --namespace \"$NS\" get pod \"$POD\""
+        ],
+        "startedAt": "2026-12-04T20:34:26.626Z",
+        "finishedAt": "2026-12-04T20:34:26.929Z",
+        "exitCode": 0,
+        "stdoutBytes": 120,
+        "stdoutSha256": "2f4a0cccf067d0e082d8fc4959c20b869557d0e4a12fb7338c7da0c596a31149",
+        "expected": [
+          "0/1"
+        ]
+      },
+      "file": "vps-readiness.png",
+      "stagedAt": "2026-12-04T20:39:06.555Z",
+      "width": 794,
+      "height": 135,
+      "bytes": 20922,
+      "sha256": "564a6d26808188b0ab5dd1bd60c157be45c2e4da930f0f80a2e97b0f27478ad4",
+      "addedAt": "2026-12-04T20:39:06.571Z"
+    },
+    {
+      "id": "vps-rollback",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:34:24.417Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "http://127.0.0.1:18092/api/v1/namespaces/stanowisko-a/services/frontend:http/proxy/",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:34:24.359Z",
+        "originalSha256": "0395878bfe17b5909b8e425a3c73bb9bb3350ef51a98adbb7d4c9283ad858075",
+        "crop": {
+          "x": 246,
+          "y": 86,
+          "width": 948,
+          "height": 189
+        },
+        "marks": [
+          [
+            8,
+            8,
+            932,
+            66
+          ],
+          [
+            91,
+            149,
+            715,
+            27
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Wydanie A",
+          "e7f8af392430f00273cc2af28e788d2f973ebd7c"
+        ]
+      },
+      "file": "vps-rollback.png",
+      "stagedAt": "2026-12-04T20:39:06.604Z",
+      "width": 948,
+      "height": 189,
+      "bytes": 45518,
+      "sha256": "938fe30ac85f6520f03bf47273da556e14b850b4ac4fba41786b2a3c9e599a50",
+      "addedAt": "2026-12-04T20:39:06.621Z"
+    },
+    {
+      "id": "vps-arc-new-run-detal",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:28:58.294Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47419010872",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:28:58.197Z",
+        "originalSha256": "ffd6d12d1e6350eccf439512d81b145a1227169b183cf2aabe1ad69faab6bd87",
+        "crop": {
+          "x": 22,
+          "y": 133,
+          "width": 270,
+          "height": 49
+        },
+        "marks": [
+          [
+            38,
+            6,
+            219,
+            36
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Obserwacja runnera"
+        ]
+      },
+      "file": "vps-arc-new-run-detal.png",
+      "stagedAt": "2026-12-04T20:40:57.360Z",
+      "width": 270,
+      "height": 49,
+      "bytes": 6510,
+      "sha256": "fb5a241c4894fafedf3a368b3596884541c2a3d6b0fb56ed71d570dd9c3105d0",
+      "addedAt": "2026-12-04T20:40:57.386Z"
+    },
+    {
+      "id": "vps-arc-running-detal",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:29:18.914Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47419010872/job/145342310232",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:29:18.834Z",
+        "originalSha256": "10a0c0bf35721d4af168039f4e70abbaa88db92e5c6030bfe0e2d713f6b2cd32",
+        "crop": {
+          "x": 367,
+          "y": 327,
+          "width": 278,
+          "height": 51
+        },
+        "marks": [
+          [
+            72,
+            13,
+            196,
+            24
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "Znajdź ten pod"
+        ]
+      },
+      "file": "vps-arc-running-detal.png",
+      "stagedAt": "2026-12-04T20:40:57.418Z",
+      "width": 278,
+      "height": 51,
+      "bytes": 4799,
+      "sha256": "d88449c5fdf1e857ce737dfd606c06f0ee3a8addae7658d411b5ca1fad215112",
+      "addedAt": "2026-12-04T20:40:57.433Z"
+    },
+    {
+      "id": "vps-push-output",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:40:33.483Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47417134729/job/145335727229",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:40:33.395Z",
+        "originalSha256": "ea90f2d044ff42a727512b1366de7dbb426ffa602617f66ef5ba270930e4a936",
+        "crop": {
+          "x": 437,
+          "y": 754,
+          "width": 966,
+          "height": 69
+        },
+        "marks": [
+          [
+            2,
+            42,
+            962,
+            24
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "resolving provenance",
+          "ghcr.io/shihan-project/tdo-arc-k3s-demo-backend@sha256:7ffdb54ea7f4d1e1cafc731ba939826a958f381cb750364b418066d3af941132"
+        ]
+      },
+      "file": "vps-push-output.png",
+      "stagedAt": "2026-12-04T20:40:57.473Z",
+      "width": 966,
+      "height": 69,
+      "bytes": 25120,
+      "sha256": "e3e1e626f48f0ce8e9fa6c7ebbc5d16ee6096f12c2a1f0205a8f1d51306d4e8d",
+      "addedAt": "2026-12-04T20:40:57.493Z"
+    },
+    {
+      "id": "vps-oidc-login-detal",
+      "kind": "browser",
+      "capturedAt": "2026-12-04T20:32:12.911Z",
+      "source": {
+        "method": "browser-annotation",
+        "url": "https://github.com/shihan-project/tdo-arc-k3s-demo/actions/runs/47417134729/job/145336171734",
+        "selector": "wycinek widoku",
+        "startedAt": "2026-12-04T20:32:12.842Z",
+        "originalSha256": "49b487e4090e6c2180b35d18ad5f561cb861d4719d918420b7d92af031a38ad5",
+        "crop": {
+          "x": 433,
+          "y": 514,
+          "width": 385,
+          "height": 49
+        },
+        "marks": [
+          [
+            6,
+            26,
+            359,
+            18
+          ]
+        ],
+        "viewport": [
+          1440,
+          960
+        ],
+        "expected": [
+          "tdo:github:",
+          "kube-system=no"
+        ]
+      },
+      "file": "vps-oidc-login-detal.png",
+      "stagedAt": "2026-12-04T20:40:57.668Z",
+      "width": 385,
+      "height": 49,
+      "bytes": 11588,
+      "sha256": "8948445856605a8add1091f624ed3c2fdc4ab7f11663b69a3440b5012d65d1fe",
+      "addedAt": "2026-12-04T20:40:57.685Z"
+    }
+  ]
+}

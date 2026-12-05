@@ -1,0 +1,9 @@
+deployment	frontend
+rollout.status	deployment "frontend" successfully rolled out
+pod.alias	p2
+pod.Ready	true
+endpoint.ready	true
+spec.digest	sha256:a8baf4fcd2e559c1f54eb1b5e85f0b0257a4281e80c5676e2648934710ab073a
+cri.digest	sha256:a8baf4fcd2e559c1f54eb1b5e85f0b0257a4281e80c5676e2648934710ab073a
+/revision.txt	200 2ad5b5f267b5154a84ee1650161678333cc27d8d
+/api/version	200 2ad5b5f267b5154a84ee1650161678333cc27d8d

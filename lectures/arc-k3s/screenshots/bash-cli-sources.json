@@ -1,0 +1,270 @@
+{
+  "schema": "arc-k3s/bash-windows/v1",
+  "privateRefsRelativeTo": "arc-operator/runs",
+  "watch": {
+    "upstream": "https://gitlab.com/procps-ng/procps",
+    "commit": "fe779c031ca20cb17039cb847e50f103732e4a1d",
+    "binarySha256": "a33d2f13e89a83389fa2ee6530f491b346704977121c6a18043e3b6dffcc8734",
+    "option": "--follow"
+  },
+  "sources": {
+    "run-20261204T181421Z/sources/http.log": "e5a3aa57a0c0bf7066fb14a30e6d555e08ff65934c20e31ba8be367c946e0476",
+    "run-20261204T181421Z/sources/tunel.log": "950ca76abf16bc55848ea01151f5c9a65cfac200b6948201f899b45888cce647",
+    "run-20261204T181421Z/sources/overlap.private.json": "3926d8b50b02dbaa12c3204ca1ef741f4ce135367cae65f62e647dd32880ec8e",
+    "run-20261204T181421Z/sources/kube-events.private.json": "10df9ac0b52c1d17b79e010804121d90dab2ff11536ced351b26e865039871e8",
+    "run-20261204T181421Z/sources/pod-baseline.private.json": "e86a07de331ff8eae4a0c8374b82f90a542034a6dbecd3efb6c66b25dc95bfe5",
+    "run-20261204T181421Z/sources/pod-after.private.json": "ac89722a3c92c90f6ea552fdc250b01b23bf5ff07acd6cc5ebfc43d25853bb8e",
+    "run-20261204T181421Z/sources/after-update.private.json": "1997dca53fe5d8dd6eb3049873ec6d01a03d744863048bd691849f3ac8142b71",
+    "run-20261204T162628Z/student-trial/stdout/rolling/observations.ndjson": "ac0a9ff445ad02bb30b4f1e71cdc16c2aa85e5ae820a6dd9f93bf192d165f1d8",
+    "run-20261204T181421Z/sources/rolling.tsv": "52379f0bbcb7c96007a266a3cd25ffede436045c45037eb5c34c2b6bf80828d7",
+    "run-20261204T162628Z/student-trial/stdout/recreate/observations.ndjson": "c635546160e7d70ff05ed8d784f52bb60e3efad254e0bc10c40be3c8e9c986af",
+    "run-20261204T181421Z/sources/recreate.tsv": "f59bb9b79c0d388be59b12e301ff02f9ac5616fda57d0768b44c5e6499fa1f54",
+    "run-20261204T162628Z/student-trial/stdout/liveness/06-killing-events.stdout": "0e208c08e83b09acbfa13efa9b5c0419dec4589b48a6a23b0ca8993faa295e82",
+    "run-20261204T162628Z/student-trial/stdout/frontend-a/observations.ndjson": "302f8b31875a248224a200ae3e4e63cb8e2c0cda1a8c27650634727d2dec1fe1",
+    "run-20261204T162628Z/student-trial/stdout/frontend-a/02-api-200.body": "7acdd28ad74812df7263c26560a006c334ca12c5cf00021c93ccb19d344cb87d"
+  },
+  "frames": [
+    {
+      "id": "curl-watch-live",
+      "scope": "local-k3s",
+      "capturedAt": "2026-12-04T18:26:32.759Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/curl-watch-live/manifest.json",
+        "sha256": "5c104e62a86978fed1db9903b101c99cdb1755d6c58647ff3e1dc803dffe0b39"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/curl-watch-live/curl-watch-live.png",
+        "sha256": "7d6e9f45ad5499534bf3469f9233380b5d0eaa4f9f631a17fe3cea1552b4da78",
+        "width": 2614,
+        "height": 1062
+      },
+      "crop": [
+        4,
+        64,
+        2606,
+        992
+      ],
+      "rgba8Sha256": "084a6d75f797957d1c86d917115edb58d550afb6414819efc332b50638320edc",
+      "publishedSha256": "7334e3562fc751496d4ed57adde1421d157dae15981cecf34fc0922ba032fb11",
+      "observations": [
+        "run-20261204T181421Z/sources/http.log",
+        "run-20261204T181421Z/sources/tunel.log"
+      ]
+    },
+    {
+      "id": "curl-watch-overlap",
+      "scope": "local-k3s",
+      "capturedAt": "2026-12-04T18:27:43.321Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/follow-overlap/manifest.json",
+        "sha256": "ca1db5216e3f641f554b8f0cbf82221e95afc1852f86f5ef0bed75c848bf1df1"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/follow-overlap/follow-overlap.png",
+        "sha256": "8b8a272112f12b7467bcacfd1a06564cd789f1f7d10c6092a32222e4f1781585",
+        "width": 2614,
+        "height": 1062
+      },
+      "crop": [
+        4,
+        64,
+        2606,
+        992
+      ],
+      "rgba8Sha256": "9f973e50a585b7708a24a45f35daf6a65d9732f2d390f6aa3dfcd54c5a301805",
+      "publishedSha256": "5e32c214a3405e1b47520d7291309c4310ec1f1ddb729ca2643d1752d6dad936",
+      "observations": [
+        "run-20261204T181421Z/sources/http.log",
+        "run-20261204T181421Z/sources/overlap.private.json"
+      ]
+    },
+    {
+      "id": "kubectl-events-live",
+      "scope": "local-k3s",
+      "capturedAt": "2026-12-04T18:24:54.058Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/kubectl-events-live/manifest.json",
+        "sha256": "2afc4c4e29c72119e6cd24386b1d403b33ded7549ff7e98c5b573a59d50a0971"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/kubectl-events-live/kubectl-events-live.png",
+        "sha256": "b60acaac34352ac7035bbd7a8ce1afea7dc67d8e7f07ead87e4b36f780c22ede",
+        "width": 2680,
+        "height": 622
+      },
+      "crop": [
+        4,
+        64,
+        2672,
+        552
+      ],
+      "rgba8Sha256": "d007cff4742f2573f091901f7eab059aef5d63ae508f83693c1adfe6496800a8",
+      "publishedSha256": "4f566de5ddc448b94df06564be76cc55e2fc5cc9b9177111ac6dc1c047e7a976",
+      "observations": [
+        "run-20261204T181421Z/sources/kube-events.private.json",
+        "run-20261204T181421Z/sources/pod-baseline.private.json",
+        "run-20261204T181421Z/sources/pod-after.private.json"
+      ]
+    },
+    {
+      "id": "pods-watch-start",
+      "scope": "local-k3s",
+      "capturedAt": "2026-12-04T18:27:40.645Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/pods-start-accepted/manifest.json",
+        "sha256": "2ee10c377142ea4ceff0edf1d93de5405b22de3fd4b4ea47c2d2683435cc0877"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/pods-start-accepted/pods-start-accepted.png",
+        "sha256": "8cccee7b91ee1af02cfaec9b3a6af9fb502356b7f7e85eb321620605d1741469",
+        "width": 2438,
+        "height": 578
+      },
+      "crop": [
+        0,
+        0,
+        2438,
+        578
+      ],
+      "rgba8Sha256": "f0f377689341f04b816a6552f10fcbcbf3e56315af073a1c475a9855dba1e1d7",
+      "publishedSha256": "1054708114b1d359b636b5cf468eb771175b4789d63cbbabaf71cfcf2a28fa14",
+      "observations": [
+        "run-20261204T181421Z/sources/overlap.private.json",
+        "run-20261204T181421Z/sources/after-update.private.json"
+      ]
+    },
+    {
+      "id": "endpoint-ready-cli",
+      "scope": "local-k3s",
+      "capturedAt": "2026-12-04T18:25:28.876Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/endpoint-accepted/manifest.json",
+        "sha256": "38c5423329a48b91f7e8c8bcbcc74b5b183487ae1be46b4764d6c7dcbc672cd8"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/endpoint-accepted/endpoint-accepted.png",
+        "sha256": "229c4c02734c742d583d41af163d03d43a132186211e3abb58354b50b0f269a3",
+        "width": 2460,
+        "height": 534
+      },
+      "crop": [
+        4,
+        64,
+        2452,
+        270
+      ],
+      "rgba8Sha256": "bb93ca4fda097a57ede08a6dddb42d6d9be78cad6844e8f35a7d1f13808df4b8",
+      "publishedSha256": "15b78a8da5000cf4e54ad6c374042bb1e65e43302aeeccbc7eb3f9a5e091163d",
+      "observations": [
+        "run-20261204T181421Z/sources/pod-after.private.json"
+      ]
+    },
+    {
+      "id": "rollout-http-cli",
+      "scope": "room-recording",
+      "capturedAt": "2026-12-04T18:22:34.859Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/rollout-http-cli/manifest.json",
+        "sha256": "96f91ca06e87d47b8d038e056951c0dbdfcd69a2625819607673d263a39d85c5"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/rollout-http-cli/rollout-http-cli.png",
+        "sha256": "4e278ed48a4aa34876cf7f656386bd12b0a09b1143129ede87dcbd34df2df311",
+        "width": 2614,
+        "height": 666
+      },
+      "crop": [
+        4,
+        64,
+        2606,
+        465
+      ],
+      "rgba8Sha256": "cb3e584a9d6fd6f95e2ea49677535e630766b9d006bbff56289547571ce6227a",
+      "publishedSha256": "db27b55f3421f26fa5263f8dfb2a7254fa5149d12ee6c03cbfa115bad52fff39",
+      "observations": [
+        "run-20261204T162628Z/student-trial/stdout/rolling/observations.ndjson",
+        "run-20261204T181421Z/sources/rolling.tsv"
+      ]
+    },
+    {
+      "id": "recreate-http-cli",
+      "scope": "room-recording",
+      "capturedAt": "2026-12-04T18:25:25.799Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/recreate-accepted/manifest.json",
+        "sha256": "d5c826918a817cc4daca8cad322cadf4d12556492889bb013a3868a8a680500f"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/recreate-accepted/recreate-accepted.png",
+        "sha256": "1798cb6050757a46270f3857b2b771665b294bf167a4e05b565367a01689f226",
+        "width": 2614,
+        "height": 798
+      },
+      "crop": [
+        4,
+        64,
+        2606,
+        607
+      ],
+      "rgba8Sha256": "76b27a2a0bf7219d82492bbdda7e8b1f13e864e02cb48d63405e4e97e75ce4f4",
+      "publishedSha256": "f7a11c77853be0f1c3551a63055035b59848a9ac6fc34e4d869a61599f16ab44",
+      "observations": [
+        "run-20261204T162628Z/student-trial/stdout/recreate/observations.ndjson",
+        "run-20261204T181421Z/sources/recreate.tsv"
+      ]
+    },
+    {
+      "id": "kubectl-events-zapis",
+      "scope": "room-recording",
+      "capturedAt": "2026-12-04T18:28:35.425Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/events-zapis/manifest.json",
+        "sha256": "78c87fb08939b90fa146778da2afa5b28e5f5247660172bdf8270ed3265202f7"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/events-zapis/events-zapis.png",
+        "sha256": "640963ccfd41bf9fdcffb334b9e4a2e09f50199c012bf4aac36df7bacbebadca",
+        "width": 2614,
+        "height": 666
+      },
+      "crop": [
+        4,
+        64,
+        2606,
+        426
+      ],
+      "rgba8Sha256": "5cdf6aad415b229f2a0a50679d0fde5a1074e010747e6e779f0ec84756fd4fe7",
+      "publishedSha256": "98483d03768c32caa6821a51f7620080c8740188458622a2eeabf7a94e14638a",
+      "observations": [
+        "run-20261204T162628Z/student-trial/stdout/liveness/06-killing-events.stdout"
+      ]
+    },
+    {
+      "id": "http-version-zapis",
+      "scope": "room-recording",
+      "capturedAt": "2026-12-04T18:28:38.354Z",
+      "manifest": {
+        "ref": "run-20261204T181421Z/native/http-zapis/manifest.json",
+        "sha256": "98b928dde55dc180ef40096f1466b015bab4b61f4d935ed3b83fec94d4271e23"
+      },
+      "original": {
+        "ref": "run-20261204T181421Z/native/http-zapis/http-zapis.png",
+        "sha256": "233dad4c61d6076d26c725cac93f50fda92bddd3e82c7f9e0379ec380a780f17",
+        "width": 2614,
+        "height": 666
+      },
+      "crop": [
+        4,
+        64,
+        2606,
+        345
+      ],
+      "rgba8Sha256": "494852b1201ee43beea82d610e60255a2e9e73639cd5a9e329b69ce2b7e6ce50",
+      "publishedSha256": "15bc6e234a48cdf3f2bf14af442ea3fcd21896317fe81cfb63e034143af6dcf9",
+      "observations": [
+        "run-20261204T162628Z/student-trial/stdout/frontend-a/observations.ndjson",
+        "run-20261204T162628Z/student-trial/stdout/frontend-a/02-api-200.body"
+      ]
+    }
+  ]
+}
