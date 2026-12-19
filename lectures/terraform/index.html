@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Terraform: Infrastructure as Code, provider GitHub, stan, moduły i praktyczne demo."><title>Terraform · Technologie DevOps</title><link rel="stylesheet" href="slides.css"><link rel="stylesheet" href="../../assets/css/presentations.css"><link rel="stylesheet" href="../../assets/css/code-highlighting.css"></head>
+<body><main class="deck" aria-label="Wykład 05 — Terraform">
+<section class="slide" data-title="Terraform"><div class="content"><div><div class="kicker">Technologie DevOps // Wykład 05</div><h1><span class="accent">Terraform</span></h1><p>Infrastructure as Code na przykładzie projektu <code>projects/terraform-github-demo</code>.</p></div><div class="terraform-mark">TF</div></div></section>
+<section class="slide" data-title="Po co Terraform"><div class="content"><div class="kicker">Problem</div><h2>Infrastruktura też potrzebuje wersjonowanego kodu</h2><div class="tf-compare"><div class="bad"><h3>Ręcznie</h3><p>kliknięcia i komendy</p><p>brak powtarzalności</p><p>trudny audyt zmian</p></div><div class="tf-arrow">→</div><div class="good"><h3>Terraform</h3><p>deklarowany stan</p><p>plan przed zmianą</p><p>historia w Git</p></div></div></div></section>
+<section class="slide" data-title="Model Terraform"><div class="content"><div class="kicker">Model wykonania</div><h2>Konfiguracja opisuje stan, provider wykonuje operacje</h2><div class="tf-architecture"><div class="tf-box"><strong>HCL</strong><small>konfiguracja .tf</small></div><div class="tf-arrow">→</div><div class="tf-box"><strong>Terraform Core</strong><small>graf + plan + state</small></div><div class="tf-arrow">→</div><div class="tf-box"><strong>Provider</strong><small>GitHub API</small></div></div><p class="note">Terraform nie jest skryptem „wykonaj po kolei”. Buduje graf zależności i dąży do zgodności rzeczywistości z deklaracją.</p></div></section>
+<section class="slide" data-title="Struktura projektu"><div class="content"><div class="kicker">Demo // repozytorium</div><h2>Pliki są konwencją, konfiguracja tworzy jeden moduł root</h2><pre class="tf-tree"><code class="language-text"><span class="folder">terraform-github-demo/</span>
+├── main.tf          <span class="comment"># moduły i zasoby root</span>
+├── versions.tf      <span class="comment"># wymagania wersji</span>
+├── providers.tf     <span class="comment"># połączenie z GitHub</span>
+├── variables.tf     <span class="comment"># wejście</span>
+├── locals.tf        <span class="comment"># wartości pochodne</span>
+├── data.tf          <span class="comment"># odczyt API</span>
+├── backend.tf       <span class="comment"># miejsce stanu</span>
+├── outputs.tf       <span class="comment"># wyjście</span>
+└── modules/
+    ├── repository/  <span class="comment"># gotowy moduł</span>
+    ├── labels/      <span class="comment"># ćwiczenie for_each</span>
+    └── branch_protection/ <span class="comment"># ćwiczenie</span></code></pre></div></section>
+<section class="slide" data-title="HCL"><div class="content"><div class="kicker">Język konfiguracji</div><h2>Blok ma typ, lokalną nazwę i argumenty</h2><pre><code class="language-hcl">resource "github_repository" "this" {
+  name        = var.name
+  description = var.description
+  visibility  = var.visibility
+}</code></pre><div class="three"><div class="panel"><h3>resource</h3><p>zarządzany obiekt</p></div><div class="panel"><h3>github_repository</h3><p>typ providera</p></div><div class="panel"><h3>this</h3><p>adres lokalny zasobu</p></div></div></div></section>
+<section class="slide" data-title="Wersje i provider"><div class="content"><div class="kicker">01 // versions.tf + providers.tf</div><h2>Powtarzalność zaczyna się od przypięcia zależności</h2><div class="code-demo" data-code-title="versions.tf i providers.tf"><button class="code-expand" type="button" aria-label="Powiększ kod">⛶</button><ol class="code-lines"><li data-info-title="Wersja Terraform" data-info="Constraint pozwala użyć zgodnych wersji Terraform, ale blokuje przejście do niekompatybilnej wersji 2.x." data-options="&gt;= 1.6.0 — minimalna wersja; &lt; 2.0.0 — górna granica; = 1.8.5 — dokładne przypięcie"><span class="line-no">1</span><code>required_version = ">= 1.6.0, &lt; 2.0.0"</code><button class="code-info" type="button">ⓘ</button></li><li data-info-title="Źródło providera" data-info="Źródło jednoznacznie wskazuje, skąd pobrać provider GitHub." data-options="integrations/github — namespace i nazwa; registry.terraform.io — publiczny registry; mirror — lokalne źródło"><span class="line-no">2</span><code>source  = "integrations/github"</code><button class="code-info" type="button">ⓘ</button></li><li data-info-title="Wersja providera" data-info="~> 5.0 dopuszcza aktualizacje w linii 5.x, ale nie 6.x." data-options="~> 5.0 — zgodne minor/patch w 5.x; &gt;= 5.0 — bez górnej granicy; lock file — dokładny wybór wersji"><span class="line-no">3</span><code>version = "~&gt; 5.0"</code><button class="code-info" type="button">ⓘ</button></li><li data-info-title="Konfiguracja połączenia" data-info="Provider używa tokenu PAT i właściciela repozytoriów. Token najlepiej dostarczyć przez TF_VAR_github_token albo mechanizm środowiskowy providera." data-options="token — PAT; owner — konto GitHub; GITHUB_TOKEN — automatycznie wykrywana zmienna providera"><span class="line-no">4</span><code>provider "github" { token = var.github_token; owner = var.github_owner }</code><button class="code-info" type="button">ⓘ</button></li></ol></div></div></section>
+<section class="slide" data-title="Zmienne"><div class="content"><div class="kicker">02 // variables.tf</div><h2>Variables są kontraktem wejściowym modułu</h2><pre><code class="language-hcl">variable "repository_visibility" {
+  type    = string
+  default = "public"
+  validation {
+    condition     = contains(["public", "private"], var.repository_visibility)
+    error_message = "visibility must be public or private."
+  }
+}</code></pre><p class="note"><code>github_token</code> ma <code>sensitive = true</code>. Typ, domyślna wartość i walidacja ograniczają błędy jeszcze przed wywołaniem API.</p></div></section>
+<section class="slide" data-title="Locals"><div class="content"><div class="kicker">03 // locals.tf</div><h2>Locals centralizują wartości pochodne i reguły nazewnictwa</h2><pre><code class="language-hcl">locals {
+  resource_prefix       = "training"
+  repository_full_name = "${local.resource_prefix}-${var.repository_name}"
+  common_topics         = concat(["terraform-training"], var.repository_topics)
+}</code></pre><div class="tf-flow"><div class="tf-step"><strong>var.repository_name</strong></div><div class="tf-arrow">→</div><div class="tf-step"><strong>local.repository_full_name</strong></div><div class="tf-arrow">→</div><div class="tf-step"><strong>module.demo_repository</strong></div></div></div></section>
+<section class="slide" data-title="Backend i state"><div class="content"><div class="kicker">04 // backend.tf</div><h2>State jest pamięcią mapującą kod na realne zasoby</h2><div class="tf-state"><div class="tf-step"><strong>config</strong><small>co chcemy</small></div><div class="tf-arrow">↔</div><div class="tf-step"><strong>terraform.tfstate</strong><small>co znamy</small></div><div class="tf-arrow">↔</div><div class="tf-step"><strong>GitHub API</strong><small>co istnieje</small></div></div><pre><code class="language-hcl">terraform {
+  backend "local" {
+    path = "terraform.tfstate"
+  }
+}</code></pre><p class="note">Lokalny backend jest dobry do nauki. W zespole potrzebujemy zdalnego backendu, blokad i kontroli dostępu.</p></div></section>
+<section class="slide" data-title="Moduły"><div class="content"><div class="kicker">05 // moduły</div><h2>Moduł zamyka odpowiedzialność i wystawia interfejs</h2><div class="tf-architecture"><div class="tf-box"><strong>root module</strong><small>main.tf</small></div><div class="tf-arrow">→</div><div class="tf-box"><strong>repository module</strong><small>variables → resource → outputs</small></div><div class="tf-arrow">→</div><div class="tf-box"><strong>GitHub repository</strong><small>realny zasób</small></div></div><p class="note">Root przekazuje argumenty wejściowe, a korzysta z outputów modułu, np. <code>module.demo_repository.name</code> i <code>module.demo_repository.node_id</code>.</p></div></section>
+<section class="slide" data-title="Resource module"><div class="content"><div class="kicker">Demo // modules/repository</div><h2>Resource opisuje obiekt zarządzany przez providera</h2><pre><code class="language-hcl">resource "github_repository" "this" {
+  name                   = var.name
+  visibility             = var.visibility
+  auto_init              = var.auto_init
+  topics                 = var.topics
+  allow_squash_merge     = var.allow_squash_merge
+  delete_branch_on_merge = var.delete_branch_on_merge
+}</code></pre><p class="note">Nie wywołujemy bezpośrednio GitHub API. Provider tłumaczy deklarację na operacje API i odczytuje aktualny stan.</p></div></section>
+<section class="slide" data-title="Data sources"><div class="content"><div class="kicker">06 // data.tf</div><h2><code>data</code> czyta — nie tworzy</h2><pre><code class="language-hcl">data "github_repository" "demo" {
+  full_name  = "${var.github_owner}/${local.repository_full_name}"
+  depends_on = [module.demo_repository]
+}
+
+output "demo_repo_default_branch" {
+  value = data.github_repository.demo.default_branch
+}</code></pre><p class="note">Tutaj repozytorium jest tworzone przez moduł, a potem odczytywane ponownie z API. <code>depends_on</code> wymusza poprawną kolejność.</p></div></section>
+<section class="slide" data-title="Graf zależności"><div class="content"><div class="kicker">Jak Terraform myśli</div><h2>Odwołania tworzą graf, kolejność wynika z zależności</h2><div class="tf-flow"><div class="tf-step"><strong>var.github_owner</strong></div><div class="tf-arrow">→</div><div class="tf-step"><strong>module.demo_repository</strong><small>create</small></div><div class="tf-arrow">→</div><div class="tf-step"><strong>data.github_repository.demo</strong><small>read</small></div></div><p class="note">Jawne <code>depends_on</code> stosujemy, gdy zależność nie wynika z wyrażenia — szczególnie przy data source odczytującym świeżo utworzony zasób.</p></div></section>
+<section class="slide" data-title="Outputs"><div class="content"><div class="kicker">07 // outputs.tf</div><h2>Outputs są API projektu dla człowieka i automatyzacji</h2><pre><code class="language-hcl">output "repository_url" {
+  description = "HTTPS URL of the created repository."
+  value       = module.demo_repository.html_url
+}
+
+output "main_branch_sha" {
+  value = data.github_branch.main.sha
+}</code></pre><p class="note">Po <code>apply</code> zobaczymy URL, adresy clone, widoczność repozytorium i dane odczytane przez data sources.</p></div></section>
+<section class="slide" data-title="Komendy"><div class="content"><div class="kicker">Cykl pracy</div><h2>Najważniejsze komendy Terraform</h2><div class="tf-flow"><div class="tf-step"><strong>fmt</strong><small>format</small></div><div class="tf-step"><strong>init</strong><small>backend + provider</small></div><div class="tf-step"><strong>validate</strong><small>składnia + typy</small></div><div class="tf-step"><strong>plan</strong><small>podgląd zmian</small></div><div class="tf-step"><strong>apply</strong><small>wykonanie</small></div></div><pre><code class="language-bash">terraform fmt -recursive
+terraform init
+terraform validate
+terraform plan -out=tfplan
+terraform apply tfplan</code></pre></div></section>
+<section class="slide" data-title="Demo — uruchomienie"><div class="content"><div class="kicker">Demo 01 // bezpieczny start</div><h2>Token i właściciel są wejściem, nie kodem</h2><div class="code-demo" data-code-title="Konfiguracja i plan"><button class="code-expand" type="button" aria-label="Powiększ kod">⛶</button><ol class="code-lines"><li data-info-title="Zmienne środowiskowe" data-info="Terraform mapuje TF_VAR_github_token na variable github_token. Wartość nie trafia do pliku .tf." data-options="$env:TF_VAR_github_token — PowerShell; $env:TF_VAR_github_owner — PowerShell; export TF_VAR_* — Linux/macOS"><span class="line-no">1</span><code>$env:TF_VAR_github_token="ghp_..."</code><button class="code-info" type="button">ⓘ</button></li><li data-info-title="Inicjalizacja" data-info="Pobiera provider integrations/github i konfiguruje lokalny backend." data-options="-upgrade — aktualizuj zgodne providery; -reconfigure — skonfiguruj backend od nowa; -migrate-state — przenieś stan"><span class="line-no">2</span><code>terraform init</code><button class="code-info" type="button">ⓘ</button></li><li data-info-title="Plan" data-info="Wylicza różnicę między konfiguracją, state i API. Nie tworzy repozytorium." data-options="-out=tfplan — zapisz plan; -destroy — plan usunięcia; -var — nadpisz wejście"><span class="line-no">3</span><code>terraform plan -out=tfplan</code><button class="code-info" type="button">ⓘ</button></li><li data-info-title="Apply zapisanego planu" data-info="Wykonuje dokładnie wcześniej zatwierdzony plan. W CI jest to bezpieczniejszy wzorzec niż nowe obliczenie planu przy apply." data-options="terraform apply — interaktywnie; -auto-approve — bez pytania; tfplan — konkretny plan"><span class="line-no">4</span><code>terraform apply tfplan</code><button class="code-info" type="button">ⓘ</button></li></ol></div></div></section>
+<section class="slide" data-title="Labels — for_each"><div class="content"><div class="kicker">Ćwiczenie 01 // odkomentuj</div><h2>Lista danych zamienia się w wiele zasobów przez <code>for_each</code></h2><pre><code class="language-hcl">resource "github_issue_label" "this" {
+  for_each = { for label in var.labels : label.name =&gt; label }
+  repository  = var.repository
+  name        = each.value.name
+  color       = each.value.color
+  description = each.value.description
+}</code></pre><p class="note">Klucz mapy — nazwa etykiety — daje stabilny adres zasobu. Dodanie etykiety nie powinno przestawiać indeksów pozostałych elementów.</p></div></section>
+<section class="slide" data-title="Labels — zadanie"><div class="content"><div class="kicker">Ćwiczenie 01 // sekwencja</div><h2>Co trzeba zrobić w <code>modules/labels</code>?</h2><div class="tf-flow"><div class="tf-step"><strong>1</strong><small>uzupełnij main.tf</small></div><div class="tf-step"><strong>2</strong><small>uzupełnij outputs.tf</small></div><div class="tf-step"><strong>3</strong><small>odkomentuj module.demo_labels</small></div><div class="tf-step"><strong>4</strong><small>plan → apply</small></div><div class="tf-step"><strong>5</strong><small>sprawdź labels na GitHub</small></div></div><p class="note">Walidacja koloru wymaga sześciu znaków HEX bez prefiksu <code>#</code>.</p></div></section>
+<section class="slide" data-title="Branch protection"><div class="content"><div class="kicker">Ćwiczenie 02 // odkomentuj</div><h2>Ochrona gałęzi korzysta z outputu repozytorium</h2><pre><code class="language-hcl">module "demo_branch_protection" {
+  source     = "./modules/branch_protection"
+  repository = module.demo_repository.name
+  branch     = "main"
+}</code></pre><div class="three"><div class="panel"><h3>review</h3><p>co najmniej 1 approval</p></div><div class="panel"><h3>stale</h3><p>odrzuć stare review po pushu</p></div><div class="panel"><h3>force push</h3><p>zablokuj nadpisywanie historii</p></div></div></div></section>
+<section class="slide" data-title="Sekrety i bezpieczeństwo"><div class="content"><div class="kicker">Bezpieczeństwo</div><h2>Stan i token wymagają osobnej polityki</h2><div class="three"><div class="panel"><h3>Nie commituj</h3><p><code>terraform.tfvars</code>, tokenów i state z sekretami.</p></div><div class="panel"><h3>Chroń state</h3><p>State może zawierać dane wrażliwe; backend musi mieć ACL i backup.</p></div><div class="panel"><h3>Ogranicz PAT</h3><p>Użyj minimalnych uprawnień i rotacji tokenu.</p></div></div><p class="note">Demo ma lokalny backend i PAT, bo służy do nauki. Produkcja potrzebuje zdalnego backendu oraz sekretów CI.</p></div></section>
+<section class="slide" data-title="State i import"><div class="content"><div class="kicker">Operacje na stanie</div><h2>State można diagnozować i przejmować istniejące zasoby</h2><pre><code class="language-bash">terraform state list
+terraform state show 'module.demo_repository.github_repository.this'
+terraform output repository_url
+terraform import 'module.demo_repository.github_repository.this' repo-name
+terraform plan -destroy</code></pre><p class="note"><code>state rm</code> usuwa mapowanie ze state, ale nie usuwa zasobu z GitHuba. <code>import</code> nie tworzy zasobu — tylko obejmuje istniejący zasób kontrolą Terraform.</p></div></section>
+<section class="slide" data-title="Sprzątanie"><div class="content"><div class="kicker">Demo // koniec</div><h2>Każdy eksperyment powinien mieć odwracalny finał</h2><div class="tf-state"><div class="tf-step"><strong>plan -destroy</strong><small>zobacz zakres</small></div><div class="tf-arrow">→</div><div class="tf-step"><strong>destroy</strong><small>usuń zasoby</small></div><div class="tf-arrow">→</div><div class="tf-step"><strong>state list</strong><small>potwierdź pusty stan</small></div></div><pre><code class="language-bash">terraform plan -destroy
+terraform destroy</code></pre><p class="note">Projekt dodaje prefiks <code>training-</code>, aby zasoby szkoleniowe były łatwe do rozpoznania i usunięcia.</p></div></section>
+<section class="slide" data-title="Podsumowanie"><div class="content"><div class="kicker">Takeaways</div><h2>Terraform w jednym przebiegu</h2><div class="three"><div class="panel"><h3>Opis</h3><p>HCL, variables, locals i moduły opisują pożądany stan.</p></div><div class="panel"><h3>Porównanie</h3><p>Provider, data sources i state łączą kod z API.</p></div><div class="panel"><h3>Zmiana</h3><p>Plan pokazuje różnicę, apply ją wykonuje, destroy sprząta.</p></div></div><p class="note">Najważniejsze pytanie przy każdym pliku: czy to wejście, obliczenie, zasób, odczyt, stan czy wyjście?</p></div></section>
+</main><footer class="hud"><a href="../../index.html" aria-label="Powrót do strony kursu">TDO</a><details class="presentation-picker"><summary>Prezentacje</summary><nav aria-label="Wybór prezentacji"><a href="../docker/index.html">01 — Docker i Compose</a><a href="../ci/index.html">02 — CI i SDLC</a><a href="../kubernetes/index.html">03 — Kubernetes</a><a href="../ansible/index.html">04 — Ansible</a><a href="index.html" aria-current="page">05 — Terraform</a></nav></details><button data-prev aria-label="Poprzedni slajd">Wstecz</button><div class="progress" aria-hidden="true"><span></span></div><button data-next aria-label="Następny slajd">Dalej</button><div class="slide-number" aria-live="polite"></div></footer><script src="../../assets/js/presentations.js"></script><script src="slides.js"></script></body></html>

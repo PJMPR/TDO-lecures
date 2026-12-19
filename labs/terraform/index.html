@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Laboratorium Terraform: przygotowanie środowiska, PAT GitHub, moduły labels i branch protection oraz walidacja zmian.">
+<title>Laboratorium 05 · Terraform</title>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/code-highlighting.css">
+<link rel="stylesheet" href="lab.css">
+<script src="../ci/lab.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#tresc">Przejdź do instrukcji</a>
+<header class="site-header"><nav class="shell nav" aria-label="Główna nawigacja">
+<a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">◇</span>TDO // LAB 05</a>
+<div class="nav-links"><a href="#przygotowanie">Przygotowanie</a><a href="#zadanie-01">Zadania</a><a href="../../lectures/terraform/index.html">Wykład 05</a></div>
+</nav></header>
+<main class="shell doc-layout">
+<aside class="toc"><details class="toc-fold" data-lab-toc open><summary>Plan laboratorium</summary><nav aria-label="Spis treści laboratorium">
+<a href="#cel">Cel i architektura</a><a href="#assignment">Classroom50 i starter</a><a href="#slowniczek">Słowniczek</a><a href="#przygotowanie">Przygotowanie środowiska</a><a href="#pat">GitHub PAT</a><a href="#kontrola">Kontrola środowiska</a><a href="#dokumentacja">Dokumentacja providera</a>
+<p class="toc-group">Zadania Terraform</p>
+<a href="#zadanie-01">1. Init, format i validate</a><a href="#zadanie-02">2. Plan i bazowe repozytorium</a><a href="#zadanie-03">3. Apply i outputs</a><a href="#zadanie-04">4. Moduł labels</a><a href="#zadanie-05">5. Moduł branch protection</a><a href="#zadanie-06">6. Test zmian i state</a><a href="#zadanie-07">7. Sprzątanie</a><a href="#zadanie-08">8. Moduł repository_file</a><a href="#zadanie-09">9. Moduł issues</a>
+<p class="toc-group">Pomoc</p><a href="#diagnostyka">Diagnostyka</a>
+</nav></details></aside>
+<article class="doc terraform-lab" id="tresc" tabindex="-1">
+<div class="eyebrow">Laboratorium 05 / Infrastructure as Code</div>
+<h1>Terraform <span>GitHub</span></h1>
+<p class="lead">Odbierz własny assignment z Classroom50, przygotuj bezpieczne środowisko pracy, uruchom bazowy projekt Terraform, a następnie zaimplementuj dwa moduły: etykiety issues i ochronę gałęzi.</p>
+
+<section id="cel"><h2>Cel i sposób pracy</h2>
+<p>Pracujesz na projekcie Terraform, który zarządza zasobami GitHub przez provider <code>integrations/github</code>. Najpierw doprowadzasz środowisko do stanu gotowości, później uruchamiasz istniejący kod, a dopiero na końcu uzupełniasz dwa moduły ćwiczeniowe.</p>
+<div class="tf-architecture"><div class="tf-node"><strong>Twoje repozytorium Classroom50</strong><span>kopia projektu terraform-github-demo</span><span>Twoje commity i wynik pracy</span></div><div class="tf-arrow">→</div><div class="tf-node"><strong>GitHub API</strong><span>repozytorium training-*</span><span>labels i branch protection</span></div></div>
+<ul><li>Wykonuj zadania po kolei i pracuj wyłącznie w swoim assignmentcie.</li><li>Komendy uruchamiaj z katalogu projektu zawierającego <code>main.tf</code>.</li><li>Nie zapisuj PAT w pliku <code>.tf</code>, <code>.tfvars</code>, README ani w logach.</li><li>Przed każdym <code>apply</code> obejrzyj plan i upewnij się, że zakres zmian dotyczy tylko zasobów szkoleniowych.</li></ul>
+<div class="callout lab-warning"><strong>Uwaga:</strong> Terraform może tworzyć, zmieniać i usuwać prawdziwe zasoby na koncie GitHub. Używaj osobnego repozytorium szkoleniowego i prefiksu <code>training-</code>.</div>
+<section id="dokumentacja"><h2>Dokumentacja Terraform i providera GitHub</h2>
+<p>Podczas zadań korzystaj z dokumentacji zamiast zgadywać nazwy argumentów i outputów. Projekt używa providera <code>integrations/github</code> w wersji <code>~&gt; 5.0</code>; przed użyciem przykładu sprawdź wersję dokumentacji i różnice w schemacie zasobu.</p>
+<div class="glossary-grid" aria-label="Dokumentacja Terraform"><a href="https://developer.hashicorp.com/terraform/docs" target="_blank" rel="noreferrer"><strong>Terraform Docs</strong><span>język HCL, konfiguracja i model działania</span></a><a href="https://developer.hashicorp.com/terraform/cli" target="_blank" rel="noreferrer"><strong>Terraform CLI</strong><span>init, validate, plan, apply, state i destroy</span></a><a href="https://registry.terraform.io/providers/integrations/github/latest/docs" target="_blank" rel="noreferrer"><strong>GitHub Provider</strong><span>lista zasobów, data sources i wymagania providera</span></a><a href="https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository" target="_blank" rel="noreferrer"><strong>github_repository</strong><span>bazowe repozytorium z zadania 2</span></a><a href="https://registry.terraform.io/providers/integrations/github/latest/docs/resources/issue_label" target="_blank" rel="noreferrer"><strong>github_issue_label</strong><span>zasób używany w module labels</span></a><a href="https://registry.terraform.io/providers/integrations/github/latest/docs/resources/branch_protection" target="_blank" rel="noreferrer"><strong>github_branch_protection</strong><span>ochrona gałęzi z zadania 5</span></a><a href="https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository_file" target="_blank" rel="noreferrer"><strong>github_repository_file</strong><span>plik zarządzany przez moduł repository_file</span></a><a href="https://registry.terraform.io/providers/integrations/github/latest/docs/resources/issue" target="_blank" rel="noreferrer"><strong>github_issue</strong><span>zgłoszenie zarządzane przez moduł issues</span></a></div>
+<div class="callout"><strong>Wskazówka:</strong> w dokumentacji zasobu czytaj sekcje <em>Argument Reference</em>, <em>Attributes Reference</em> i <em>Import</em>. To tam znajdziesz wejścia zasobu, atrybuty dostępne w outputach oraz format identyfikatora potrzebny przy imporcie.</div>
+</section>
+
+</section>
+
+<section id="assignment"><h2>Assignment z Classroom50</h2>
+<p>Assignment zostanie utworzony na bazie projektu <code>projects/terraform-github-demo</code>. Nie kopiuj ręcznie plików z repozytorium prowadzącego, jeśli Classroom50 udostępnił Ci już własne repozytorium.</p>
+<ol class="task-steps"><li>Otwórz zaproszenie do assignmentu Classroom50 i zaakceptuj zadanie.</li><li>Przejdź do utworzonego przez Classroom50 repozytorium.</li><li>Skopiuj jego adres HTTPS lub SSH i sklonuj repozytorium lokalnie.</li><li>Wejdź do katalogu projektu oraz sprawdź, czy widzisz <code>main.tf</code>, <code>variables.tf</code> i katalog <code>modules</code>.</li></ol>
+<pre><code class="language-powershell">git clone ADRES_TWOJEGO_REPOZYTORIUM
+cd terraform-github-demo
+git status
+git branch --show-current
+Get-ChildItem</code></pre>
+<div class="callout"><strong>Oddajesz pracę przez Classroom50:</strong> commituj zmiany i wypychaj je do swojego repozytorium. Nie wysyłaj PAT razem z kodem.</div>
+</section>
+
+<section id="slowniczek" class="glossary"><h2>Słowniczek pojęć</h2><p class="glossary-intro">Te pojęcia będą pojawiały się w zadaniach i komunikatach Terraform.</p>
+<nav class="glossary-grid" aria-label="Słowniczek Terraform"><a href="#zadanie-01"><strong>Provider</strong><span>wtyczka łącząca Terraform z API</span></a><a href="#zadanie-02"><strong>Resource</strong><span>obiekt zarządzany przez Terraform</span></a><a href="#zadanie-04"><strong>Module</strong><span>reużywalny fragment konfiguracji</span></a><a href="#zadanie-04"><strong>for_each</strong><span>tworzenie wielu instancji zasobu</span></a><a href="#zadanie-03"><strong>State</strong><span>mapowanie kodu na realne zasoby</span></a><a href="#zadanie-01"><strong>Plan</strong><span>podgląd proponowanych zmian</span></a></nav>
+</section>
+
+<section id="przygotowanie"><h2>Przygotowanie środowiska</h2>
+<p>Wykonaj ten etap przed modyfikacją kodu i przed pierwszym <code>terraform apply</code>. Potrzebujesz Terraform, Git, konta GitHub oraz uprawnionego tokenu.</p>
+<div class="permission-grid"><div><strong>Terraform</strong><span>wersja zgodna z projektem: <code>&gt;= 1.6.0, &lt; 2.0.0</code></span></div><div><strong>Git</strong><span>klonowanie assignmentu i oddawanie commitów</span></div><div><strong>Konto GitHub</strong><span>właściciel zasobów tworzonych przez demo</span></div><div><strong>PAT</strong><span>uwierzytelnienie providera GitHub</span></div></div>
+<pre><code class="language-powershell">terraform version
+git --version
+$PSVersionTable.PSVersion</code></pre>
+<details class="step-hint"><summary>Jeśli pracujesz w Linuxie lub WSL</summary><pre><code class="language-bash">terraform version
+git --version
+uname -a</code></pre></details>
+</section>
+
+<section id="pat"><h2>GitHub PAT</h2>
+<p>Projekt używa tokenu Personal Access Token do komunikacji z GitHub API. Instrukcja projektu zakłada token klasyczny, ponieważ demo tworzy repozytorium, zarządza nim i na końcu je usuwa.</p>
+<ol class="task-steps"><li>Wejdź w <a class="external-link" href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">GitHub → Settings → Developer settings → Personal access tokens</a>.</li><li>Wybierz <strong>Tokens (classic)</strong>, a następnie <strong>Generate new token (classic)</strong>.</li><li>Ustaw opis, np. <code>TDO Terraform lab</code>, oraz krótki termin wygaśnięcia.</li><li>Zaznacz zakres <code>repo</code> oraz <code>delete_repo</code>.</li><li>Wygeneruj token i skopiuj go od razu — GitHub pokazuje jego wartość tylko raz.</li></ol>
+<div class="callout lab-warning"><strong>Token traktuj jak hasło.</strong> Nie wklejaj go do kodu, nie wysyłaj na czacie, nie dodawaj do commita i nie pokazuj na zrzucie ekranu.</div>
+<p>Ustaw zmienne środowiskowe w tym samym terminalu, w którym będziesz uruchamiać Terraform.</p>
+<pre><code class="language-powershell">$env:TF_VAR_github_token = "ghp_TUTAJ_WKLEJ_TOKEN"
+$env:TF_VAR_github_owner = "twoj-login-github"
+
+# sprawdź tylko właściciela; tokenu nie wypisuj
+$env:TF_VAR_github_owner</code></pre>
+<details class="step-hint"><summary>Wariant Linux / macOS / WSL</summary><pre><code class="language-bash">export TF_VAR_github_token="ghp_TUTAJ_WKLEJ_TOKEN"
+export TF_VAR_github_owner="twoj-login-github"
+echo "$TF_VAR_github_owner"</code></pre></details>
+<p class="task-tools"><strong>Dlaczego prefiks <code>TF_VAR_</code>?</strong> Terraform automatycznie mapuje zmienną <code>TF_VAR_github_token</code> na deklarację <code>variable "github_token"</code>.</p>
+</section>
+
+<section id="kontrola"><h2>Kontrola gotowości</h2>
+<p>Nie przechodź do zadań, dopóki wszystkie punkty nie są spełnione.</p>
+<ul class="checklist"><li><code>terraform version</code> pokazuje wersję co najmniej 1.6.0 i mniejszą niż 2.0.0.</li><li><code>git --version</code> działa w terminalu.</li><li>Assignment z Classroom50 jest sklonowany lokalnie.</li><li><code>TF_VAR_github_owner</code> zawiera Twój login GitHub.</li><li>PAT nie jest zapisany w żadnym pliku projektu.</li><li>Masz uprawnienia do tworzenia i usuwania repozytoriów na swoim koncie.</li></ul>
+<pre><code class="language-powershell">terraform version
+git status
+$env:TF_VAR_github_owner
+Test-Path .\main.tf
+Test-Path .\modules\labels\main.tf
+Test-Path .\modules\branch_protection\main.tf</code></pre>
+<div class="callout lab-check"><strong>Gotowe?</strong> Dopiero teraz przejdź do <code>terraform init</code>.</div>
+</section>
+
+<section id="zadanie-01" data-task="1"><span class="task-level">Etap 1 · inicjalizacja</span><h2>Zadanie 1 — przygotuj konfigurację</h2>
+<p>Uruchom inicjalizację, formatowanie i walidację bazowego projektu. Na tym etapie nie edytuj jeszcze modułów ćwiczeniowych.</p>
+<pre><code class="language-powershell">terraform fmt -recursive
+terraform init
+terraform validate</code></pre>
+<p>Sprawdź, czy Terraform pobrał provider GitHub i czy walidacja kończy się komunikatem <code>Success! The configuration is valid.</code>.</p>
+<details class="step-hint"><summary>Pokaż diagnostykę</summary><p>Jeśli <code>init</code> nie może pobrać providera, sprawdź internet i uruchom <code>terraform init -upgrade</code>. Jeśli <code>validate</code> zgłasza brak zmiennej, sprawdź nazwę <code>TF_VAR_github_owner</code>.</p></details>
+</section>
+
+<section id="zadanie-02" data-task="2"><span class="task-level">Etap 2 · plan</span><h2>Zadanie 2 — zaplanuj bazowe repozytorium</h2>
+<p>Wykonaj plan dla aktywnego modułu <code>demo_repository</code>. Zapisz plan do pliku, aby później zastosować dokładnie tę wersję zmian.</p>
+<pre><code class="language-powershell">terraform plan -out=tfplan</code></pre>
+<p>W planie odszukaj zasób <code>module.demo_repository.github_repository.this</code>. Powinien pojawić się jako <code>+ create</code>. Zwróć uwagę na prefiks <code>training-</code>.</p>
+<div class="callout lab-warning"><strong>Przerwij plan</strong>, jeśli nazwa właściciela lub zakres zmian są niepoprawne.</div>
+</section>
+
+<section id="zadanie-03" data-task="3"><span class="task-level">Etap 3 · bazowy apply</span><h2>Zadanie 3 — utwórz i zweryfikuj repozytorium</h2>
+<p>Zastosuj zapisany plan. Następnie odczytaj outputs i sprawdź stan Terraform.</p>
+<pre><code class="language-powershell">terraform apply tfplan
+terraform output
+terraform state list
+terraform show</code></pre>
+<p>Otwórz <code>repository_url</code> w przeglądarce. Potwierdź prefiks <code>training-</code>, opis i topics wynikające z <code>locals.tf</code>.</p>
+</section>
+
+<section id="zadanie-04" data-task="4"><span class="task-level">Etap 4 · moduł labels</span><h2>Zadanie 4 — zaimplementuj etykiety</h2>
+<p>Uzupełnij <code>modules/labels/main.tf</code> oraz <code>modules/labels/outputs.tf</code> zgodnie z README modułu.</p><div class="callout"><strong>Przeczytaj najpierw:</strong> szczegółowy opis zadania, wejść, outputów i wskazówek znajduje się w <code>modules/labels/README.md</code>.</div>
+<ol class="task-steps"><li>Utwórz zasób <code>github_issue_label</code>.</li><li>Użyj <code>for_each</code> z mapą: <code>{ for label in var.labels : label.name =&gt; label }</code>.</li><li>Przekaż do zasobu <code>repository</code>, <code>name</code>, <code>color</code> i <code>description</code>.</li><li>Dodaj output mapy utworzonych etykiet i listy ich nazw.</li><li>W głównym <code>main.tf</code> odkomentuj wywołanie <code>module.demo_labels</code>.</li></ol>
+<p>Kolor ma być sześciocyfrowym kodem HEX bez znaku <code>#</code>.</p>
+<pre><code class="language-powershell">terraform fmt -recursive
+terraform validate
+terraform plan -out=tfplan-labels
+terraform apply tfplan-labels
+terraform output
+terraform state list</code></pre>
+<div class="callout"><strong>Sprawdź plan:</strong> powinny pojawić się trzy zasoby etykiet — <code>bug</code>, <code>enhancement</code> i <code>training</code>. Zweryfikuj je na stronie Issues → Labels repozytorium.</div>
+</section>
+
+<section id="zadanie-05" data-task="5"><span class="task-level">Etap 5 · ochrona gałęzi</span><h2>Zadanie 5 — zaimplementuj branch protection</h2>
+<p>Uzupełnij <code>modules/branch_protection/main.tf</code> oraz <code>modules/branch_protection/outputs.tf</code> zgodnie z README modułu.</p><div class="callout"><strong>Przeczytaj najpierw:</strong> szczegółowy opis celu, zmiennych, zasobu i wskazówek znajduje się w <code>modules/branch_protection/README.md</code>.</div>
+<ol class="task-steps"><li>Utwórz zasób <code>github_branch_protection</code> dla gałęzi <code>main</code>.</li><li>Użyj identyfikatora repozytorium przekazanego przez wejście modułu.</li><li>Skonfiguruj co najmniej jedno wymagane zatwierdzenie pull requesta.</li><li>Włącz odrzucanie nieaktualnych review po nowym pushu.</li><li>Zablokuj force push i usuwanie chronionej gałęzi.</li><li>Dodaj outputy opisane w szkielecie modułu.</li><li>W głównym <code>main.tf</code> odkomentuj wywołanie <code>module.demo_branch_protection</code>.</li></ol>
+<pre><code class="language-powershell">terraform fmt -recursive
+terraform validate
+terraform plan -out=tfplan-protection
+terraform apply tfplan-protection
+terraform state list
+terraform output</code></pre>
+<div class="callout lab-warning"><strong>Ważne:</strong> ochronę gałęzi uruchamiaj dopiero po bazowym <code>apply</code>, gdy istnieje gałąź <code>main</code>.</div>
+</section>
+
+<section id="zadanie-06" data-task="6"><span class="task-level">Etap 6 · dowód działania</span><h2>Zadanie 6 — testuj plan, state i idempotencję</h2>
+<p>Uruchom plan ponownie bez zmian w kodzie. Następnie wprowadź małą, kontrolowaną zmianę, np. dodaj topic repozytorium, i porównaj plan przed i po zmianie.</p>
+<div class="command-sequence"><div><code>plan</code><span>zobacz różnicę</span></div><div><code>apply</code><span>zastosuj plan</span></div><div><code>state list</code><span>sprawdź mapowanie</span></div><div><code>output</code><span>odczytaj wynik</span></div><div><code>plan</code><span>potwierdź brak zmian</span></div></div>
+<pre><code class="language-powershell">terraform plan
+terraform state show 'module.demo_repository.github_repository.this'
+terraform output repository_url
+terraform plan</code></pre>
+<p>Drugi plan po zastosowaniu zmian powinien pokazać brak zmian albo tylko różnice wynikające z celowo zmodyfikowanej konfiguracji.</p>
+</section>
+
+<section id="zadanie-07" data-task="7"><span class="task-level">Etap 7 · zakończenie</span><h2>Zadanie 7 — posprzątaj</h2>
+<p>Po zakończeniu testów usuń zasoby utworzone na GitHubie. Najpierw obejrzyj plan usuwania.</p>
+<pre><code class="language-powershell">terraform plan -destroy
+terraform destroy
+terraform state list
+git status
+git diff --check
+git add .
+git commit -m "Complete Terraform GitHub modules"
+git push</code></pre>
+<div class="callout lab-warning"><strong>Przed commit:</strong> upewnij się, że nie ma PAT, pliku <code>terraform.tfvars</code>, planu ani nieignorowanego state.</div>
+</section>
+
+
+<section id="zadanie-08" data-task="8"><span class="task-level">Rozszerzenie · moduł własny</span><h2>Zadanie 8 — moduł repository_file</h2>
+<p>Utwórz od podstaw moduł, który będzie zarządzał plikami zapisanymi w repozytorium GitHub. Celem jest przećwiczenie kontraktu modułu, typów złożonych, <code>for_each</code>, funkcji <code>file()</code>, zależności od innego modułu oraz outputów.</p>
+<div class="callout"><strong>Zasób providera:</strong> użyj <code>github_repository_file</code>. Moduł ma tworzyć pliki na branchu <code>main</code> repozytorium utworzonego przez <code>module.demo_repository</code>.</div>
+<h3>1. Przygotuj strukturę modułu</h3>
+<p>Utwórz katalog <code>modules/repository_file</code> oraz pliki:</p>
+<pre><code class="language-text">modules/
+└── repository_file/
+    ├── versions.tf
+    ├── variables.tf
+    ├── main.tf
+    ├── outputs.tf
+    └── repo_files/
+        ├── CONTRIBUTING.md
+        └── bug.md</code></pre>
+<p>Katalog <code>repo_files</code> przechowuje lokalne pliki źródłowe. Terraform odczyta ich zawartość funkcją <code>file()</code>, a następnie zapisze ją pod docelową ścieżką w repozytorium GitHub.</p>
+<h3>2. Przygotuj pliki w <code>repo_files</code></h3>
+<p>Utwórz <code>modules/repository_file/repo_files/CONTRIBUTING.md</code> i wklej poniższą zawartość:</p>
+<pre><code class="language-markdown"># Contributing
+
+Thank you for contributing to this training repository.
+
+## Pull requests
+
+- Create a focused branch for each change.
+- Explain the purpose of the change in the pull request.
+- Make sure Terraform validation passes before opening the pull request.</code></pre>
+<p>Utwórz <code>modules/repository_file/repo_files/bug.md</code> i wklej poniższą zawartość:</p>
+<pre><code class="language-markdown">---
+name: Bug report
+about: Report a problem in the training repository
+title: "[BUG] "
+labels: bug
+assignees: ""
+---
+
+## Description
+
+Describe what went wrong.
+
+## Steps to reproduce
+
+1. 
+2. 
+3. 
+
+## Expected behavior
+
+Describe what you expected to happen.
+
+## Additional context
+
+Add logs or screenshots without including secrets.</code></pre>
+<p>W pliku źródłowym używamy nazwy <code>bug.md</code>, ale w repozytorium docelowym zapiszemy go jako <code>.github/ISSUE_TEMPLATE/bug.md</code>.</p>
+<h3>3. Zdefiniuj wejście modułu</h3>
+<p>Moduł powinien przyjmować nazwę repozytorium oraz listę obiektów opisujących pliki źródłowe i ich docelowe ścieżki:</p>
+<pre><code class="language-hcl">variable "repository" {
+  description = "Repository where files will be managed."
+  type        = string
+}
+
+variable "files" {
+  description = "Files copied from repo_files to the repository."
+  type = list(object({
+    source_path    = string
+    target_path    = string
+    commit_message = string
+  }))
+  default = []
+}</code></pre>
+<p>Kluczem w <code>for_each</code> powinna być docelowa ścieżka pliku, ponieważ jest unikalna i stabilna:</p>
+<pre><code class="language-hcl">for_each = { for file in var.files : file.target_path =&gt; file }</code></pre>
+<h3>4. Utwórz zasób</h3>
+<p>W <code>main.tf</code> utwórz <code>github_repository_file</code>. Przekaż co najmniej:</p>
+<pre><code class="language-hcl">resource "github_repository_file" "this" {
+  for_each = { for file in var.files : file.target_path =&gt; file }
+
+  repository     = var.repository
+  branch         = "main"
+  file           = each.value.target_path
+  content        = file("${path.module}/repo_files/${each.value.source_path}")
+  commit_message = each.value.commit_message
+}</code></pre>
+<p>Nie wpisuj treści plików bezpośrednio w <code>main.tf</code>. Dzięki <code>file()</code> zawartość pozostaje w katalogu <code>repo_files</code>, a moduł tylko mapuje plik źródłowy na ścieżkę docelową.</p>
+<h3>5. Wywołaj moduł w root</h3>
+<p>W głównym <code>main.tf</code> dodaj wywołanie modułu z dwoma plikami:</p>
+<pre><code class="language-hcl">module "demo_repository_files" {
+  source     = "./modules/repository_file"
+  repository = module.demo_repository.name
+
+  files = [
+    {
+      source_path    = "CONTRIBUTING.md"
+      target_path    = "CONTRIBUTING.md"
+      commit_message = "Add contributing guide"
+    },
+    {
+      source_path    = "bug.md"
+      target_path    = ".github/ISSUE_TEMPLATE/bug.md"
+      commit_message = "Add bug issue template"
+    }
+  ]
+}</code></pre>
+<p>Nie używaj pliku, który już istnieje w repozytorium, chyba że świadomie ustawisz <code>overwrite_on_create = true</code> i opiszesz tę decyzję w kodzie.</p>
+<h3>6. Walidacja i dowód działania</h3>
+<pre><code class="language-powershell">terraform fmt -recursive
+terraform validate
+terraform plan -out=tfplan-files
+terraform apply tfplan-files
+terraform state list
+terraform output</code></pre>
+<p>Plan powinien pokazać po jednym zasobie <code>module.demo_repository_files.github_repository_file.this["..."]</code> dla każdej docelowej ścieżki. Sprawdź oba pliki w przeglądarce GitHub oraz SHA commita zwracany przez output modułu.</p>
+<h3>7. Outputy i kryterium ukończenia</h3>
+<p>Dodaj output mapy zarządzanych plików oraz mapy ich SHA lub commitów. Zadanie jest ukończone, gdy:</p>
+<ul><li>moduł czyta treści z katalogu <code>repo_files</code> przez <code>file()</code>,</li><li>każdy plik powstaje przez <code>for_each</code>,</li><li>źródłowa nazwa pliku i docelowa ścieżka są rozdzielone,</li><li>zmiana treści jednego pliku zmienia tylko odpowiadający mu zasób,</li><li>ponowny <code>terraform plan</code> po apply nie proponuje dodatkowych zmian.</li></ul>
+</section>
+</section>
+
+<section id="zadanie-09" data-task="9"><span class="task-level">Rozszerzenie · moduł własny</span><h2>Zadanie 9 — moduł issues</h2>
+<p>Utwórz od podstaw moduł zarządzający zgłoszeniami GitHub. Moduł ma przyjmować listę issue i tworzyć je na repozytorium utworzonym w zadaniu bazowym. To ćwiczenie rozszerza pracę z <code>for_each</code> o zasoby, które mają numer, tytuł, treść i opcjonalne metadane.</p>
+<div class="callout"><strong>Zasób providera:</strong> użyj <code>github_issue</code>. Nie twórz issue ręcznie przed wykonaniem <code>apply</code>, ponieważ Terraform będzie próbował zarządzać zasobami utworzonymi przez moduł.</div>
+<h3>1. Przygotuj strukturę modułu</h3>
+<pre><code class="language-text">modules/
+└── issues/
+    ├── versions.tf
+    ├── variables.tf
+    ├── main.tf
+    ├── outputs.tf
+    └── README.md</code></pre>
+<h3>2. Zdefiniuj dane wejściowe</h3>
+<p>Minimalny obiekt issue powinien zawierać stabilny klucz, tytuł i treść. Kluczem mapy może być pole <code>key</code>, a nie tytuł, ponieważ tytuł może się zmienić:</p>
+<pre><code class="language-hcl">variable "repository" {
+  type = string
+}
+
+variable "issues" {
+  type = list(object({
+    key   = string
+    title = string
+    body  = string
+  }))
+  default = []
+}</code></pre>
+<p>Dodaj walidację, aby <code>key</code> i <code>title</code> nie były puste. Następnie przekształć listę na mapę:</p>
+<pre><code class="language-hcl">for_each = { for issue in var.issues : issue.key =&gt; issue }</code></pre>
+<h3>3. Utwórz zasób i outputy</h3>
+<p>W <code>main.tf</code> utwórz <code>github_issue</code>, przekazując repozytorium, tytuł i body. W <code>outputs.tf</code> wyeksportuj co najmniej:</p>
+<ul><li>mapę zasobów albo mapę ich numerów,</li><li>mapę URL-i issue,</li><li>listę kluczy utworzonych zgłoszeń.</li></ul>
+<p>Jeśli provider nie udostępnia dokładnie takiego atrybutu, sprawdź schema zasobu przez dokumentację lub komunikat <code>terraform validate</code>, a nie zgaduj nazw pól.</p>
+<h3>4. Wywołaj moduł w root</h3>
+<p>Dodaj do głównego <code>main.tf</code> moduł z minimum dwoma zgłoszeniami, np.:</p>
+<pre><code class="language-hcl">module "demo_issues" {
+  source     = "./modules/issues"
+  repository = module.demo_repository.name
+
+  issues = [
+    {
+      key   = "documentation"
+      title = "Improve documentation"
+      body  = "Describe how to run the Terraform project."
+    },
+    {
+      key   = "automation"
+      title = "Add a CI workflow"
+      body  = "Validate Terraform configuration in GitHub Actions."
+    }
+  ]
+}</code></pre>
+<h3>5. Plan, apply i test zmiany</h3>
+<pre><code class="language-powershell">terraform fmt -recursive
+terraform validate
+terraform plan -out=tfplan-issues
+terraform apply tfplan-issues
+terraform output
+terraform state list</code></pre>
+<p>Otwórz zakładkę Issues w repozytorium i potwierdź oba zgłoszenia. Zmień treść tylko jednego issue, ponownie wykonaj <code>plan</code> i sprawdź, czy Terraform proponuje zmianę wyłącznie tego zasobu.</p>
+<h3>6. Kryterium ukończenia</h3>
+<ul><li>moduł ma kompletny interfejs wejściowy i wyjściowy,</li><li>issue są tworzone przez <code>for_each</code> ze stabilnymi kluczami,</li><li>outputy pozwalają zidentyfikować numery lub URL-e zgłoszeń,</li><li>student pokazał plan przed apply oraz wynik ponownego planu,</li><li>po zakończeniu zasoby są usuwane przez <code>terraform destroy</code>.</li></ul>
+<div class="callout lab-warning"><strong>Uwaga:</strong> nie zmieniaj ręcznie tytułu lub treści issue w GitHubie podczas testu. Jeśli wykonasz zmianę ręcznie, Terraform może pokazać ją jako dryf i nadpisać przy kolejnym apply.</div>
+</section>
+<section id="diagnostyka"><h2>Ściąga diagnostyczna</h2>
+<div class="table-scroll"><table><caption>Najczęstsze problemy</caption><thead><tr><th>Objaw</th><th>Prawdopodobna przyczyna</th><th>Sprawdzenie</th></tr></thead><tbody><tr><td>Missing required variable</td><td>Brak zmiennej środowiskowej lub literówka</td><td><code>$env:TF_VAR_github_owner</code></td></tr><tr><td>401 Bad credentials</td><td>Token wygasł, jest błędny albo nie ma zakresów</td><td>Wygeneruj nowy PAT</td></tr><tr><td>403 Resource not accessible</td><td>Brak uprawnienia do zasobu</td><td>Sprawdź <code>repo</code> i <code>delete_repo</code></td></tr><tr><td>Branch not found</td><td>Ochrona przed utworzeniem repozytorium</td><td>Wykonaj najpierw zadanie 3</td></tr><tr><td>Changes every time</td><td>Różnica w konfiguracji lub ręczny dryf</td><td><code>terraform plan</code> i <code>terraform state show</code></td></tr></tbody></table></div>
+<details class="step-hint"><summary>Pokaż bezpieczną diagnostykę backendu</summary><p>Nie usuwaj <code>terraform.tfstate</code> ani nie wykonuj ręcznych operacji na stanie bez zgody prowadzącego. Przy problemie z backendem spróbuj <code>terraform init -reconfigure</code>.</p></details>
+</section>
+</article></main>
+<footer class="footer"><div class="shell">TDO · Laboratorium 05 · Terraform · <a href="../../index.html">Powrót do kursu</a></div></footer>
+</body></html>
+
+
+
+
+
+
+
+
